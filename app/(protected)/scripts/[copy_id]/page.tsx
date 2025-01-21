@@ -507,6 +507,7 @@ export default function ScriptsPage() {
                         >
                             删除
                         </Button>
+                        
                         </div>
                       </div>
                     )}

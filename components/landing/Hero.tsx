@@ -21,7 +21,7 @@ export default function Hero() {
                 功能：项目文案、制作进度、AI文案创作、脚本管理、PPT生成
               </p>
               <p className="mt-1 text-xl text-gray-500">
-                工具：提词器、语音生成、封面制作、配乐库、字幕生成、白板工具
+                工具：提词器、封面制作、配乐库、字幕生成
               </p>
             </div>
             <div className="mt-6">

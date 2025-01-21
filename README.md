@@ -32,4 +32,4 @@ VideoFlow 是一款专注于提升企业视频制作效率的全流程管理平�
 平台目前处于开放内测阶段，欢迎体验并提供宝贵意见！
 
 ## 演示视频
-[![VideoFlow 演示](https://player.bilibili.com/player.html?aid=1303495705&bvid=BV1Bu4m1F7zv&cid=1509806825&p=1&high_quality=1&danmaku=0&muted=1)](https://player.bilibili.com/player.html?aid=1303495705&bvid=BV1Bu4m1F7zv&cid=1509806825&p=1&high_quality=1&danmaku=0&muted=1)
+[![VideoFlow 演示](https://player.bilibili.com/player.html?bvid=BV1TNwYeiEbr&high_quality=1&danmaku=0&muted=1)](https://www.bilibili.com/video/BV1TNwYeiEbr/?vd_source=66d115bc9caa62097a813d70e9505111)
