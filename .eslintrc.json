@@ -1,3 +1,13 @@
+
 {
-  "extends": ["next/core-web-vitals", "next/typescript"]
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "@typescript-eslint/no-unused-vars": "warn",
+    "@typescript-eslint/no-explicit-any": "error",
+    "react-hooks/exhaustive-deps": "warn",
+    "prefer-const": "error",
+    "@typescript-eslint/ban-ts-comment": "error",
+    "react/display-name": "error",
+    "@next/next/no-img-element": "error"
+  }
 }

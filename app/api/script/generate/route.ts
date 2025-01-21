@@ -1,0 +1,90 @@
+import { NextResponse } from 'next/server'
+import { AiScript } from '@/types/Model'
+import prisma from '@/lib/prisma'
+import { OpenAI } from "openai";
+
+const openai = new OpenAI({
+    baseURL: 'https://api.deepseek.com',
+    apiKey: process.env.OPENAI_API_KEY,
+});
+
+export async function POST(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url)
+    const copy_id = searchParams.get('copy_id')
+    
+    if (!copy_id) {
+      return new NextResponse('Copy ID is required', { status: 400 })
+    }
+
+    // Get copy rich content
+    const copy = await prisma.vms_copy.findUnique({
+      where: {
+        id: copy_id,
+      },
+      select: {
+        rich_content: true
+      }
+    })
+
+    if (!copy || !copy.rich_content) {
+      return new NextResponse('Copy not found', { status: 404 })
+    }
+
+    // Parse rich content to generate scripts
+    const richContent = copy.rich_content
+
+    const systemPrompt = `你是一个专业的顶级Youtuber，能够创建有吸引力的视频。请根据提供的内容生成至少20个视频脚本。
+    每个脚本应包含以下信息：
+    - caption: 口语化的分镜对白
+    - content: 分镜描述（不超过30字）
+    - location: 场景描述（不超过5字）
+    - plot: 情节概述（不超过15字，格式：人物 + 动作）
+    - shot_size: 拍摄大小（中景/近景/特写/远景）
+    - shot_move: 镜头移动方式（固定/俯仰/横移/升降/跟随）
+    - shot_angle: 拍摄角度（视平/俯拍/仰拍/斜拍/越肩）
+    
+    每个脚本时长应在5秒，内容应简洁有力。
+    直接返回如下JSON 数组，案例如下：。
+
+    {
+    "scripts": 
+            [
+                {
+                    "caption": "苹果新出的Mac M4 使用体验",
+                    "content": "镜头从手机屏幕缓缓拉出，展示智能家居场景...",
+                    "location": "家居",
+                    "plot": "用户远程控制家电",
+                    "shot_angle": "俯拍",
+                    "shot_move": "跟随",
+                    "shot_size": "中景"
+                },
+            ]
+    }
+    `;
+
+    const userPrompt = `请根据以下内容生成视频营销脚本：\n\n${richContent}`;
+    const completion = await openai.chat.completions.create({
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ],
+      model: "deepseek-chat",
+      response_format: { type: 'json_object' },
+      temperature: 1.4
+    });
+
+    const content = completion.choices[0].message.content;
+    if (!content) {
+      throw new Error('No content in completion response');
+    }
+    
+    const generatedScripts = JSON.parse(content);
+    const scripts: AiScript[] = generatedScripts.scripts || [];
+
+    return NextResponse.json(scripts)
+  } catch (error) {
+    console.log('[SCRIPT_GENERATE]', error)
+    return new NextResponse('Internal Error', { status: 500 })
+  }
+}
