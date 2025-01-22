@@ -10,6 +10,7 @@ import "reveal.js/dist/theme/white.css";
 import dynamic from 'next/dynamic';
 const LazyRevealPresentation = React.lazy(() => import('../ppt'));
 import { RevealPresentationHandle } from '../ppt';
+import { Button } from "@/components/ui/button";
 
 export default function PPTGenerationPage() {
   const searchParams = useParams();
@@ -293,6 +294,12 @@ export default function PPTGenerationPage() {
           <h2 className="text-lg font-medium text-gray-700 dark:text-gray-300">
             幻灯片
           </h2>
+          <Button
+            variant="outline"
+            onClick={() => window.location.href = `/copy/${copy_id}`}
+          >
+            返回
+          </Button>
           <button
             onClick={generatePPT}
             disabled={isGenerating}

@@ -398,6 +398,12 @@ export default function ScriptsPage() {
             <div className="flex gap-2">
             <Button 
               variant="outline" 
+              onClick={() => window.location.href = `/copy/${copy_id}`}
+            >
+              返回文案
+            </Button>
+            <Button 
+              variant="destructive" 
               onClick={handleGenerateScripts}
               disabled={isGenerating}
             >

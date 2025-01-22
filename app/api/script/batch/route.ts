@@ -46,12 +46,15 @@ export async function PUT(req: Request): Promise<Response> {
 
 export async function POST(req: Request): Promise<Response> {
   try {
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '')
-    if (!token) {
+    const userid = await getUser(req)
+    if (!userid) {
       return new NextResponse(
-        JSON.stringify({ error: '未授权' }),
+        JSON.stringify({ error: '未授权或登录信息过期，请登录' }),
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
 
     const scripts: AiScript[] = await req.json()
@@ -71,7 +74,8 @@ export async function POST(req: Request): Promise<Response> {
           location: script.location,
           finished: false,
           psh: index + 1,  // 使用索引+1作为psh
-          pxh: index + 1   // 使用索引+1作为pxh
+          pxh: index + 1,   // 使用索引+1作为pxh
+          user_id:userid
         }
       })
     })

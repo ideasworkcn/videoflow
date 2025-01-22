@@ -175,35 +175,38 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
 
   return (
     <div className="relative w-full max-w-screen-xl">
+      <div className="flex absolute left-5 top-5 z-10 mb-5 gap-2">
+        <div className="rounded-lg bg-accent px-2 py-1 text-sm ">{saveStatus}</div>
+        <div className={charsCount ? "rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground" : "hidden"}>
+          {charsCount} Words
+        </div>
+      </div>
       <div className="flex absolute right-5 top-5 z-10 mb-5 gap-2">
         <Button 
           variant="outline" 
           size="sm"
-          className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground hover:bg-accent/80"
+          className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground hover:bg-accent/80 border-2 border-yellow-400 hover:border-yellow-500"
           onClick={() => window.open(`/scripts/${copy?.id}`,'_blank')}
         >
-          脚本制作
+          <span className="font-bold text-yellow-500">脚本制作</span>
         </Button>
         <Button 
           variant="outline" 
           size="sm"
-          className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground hover:bg-accent/80"
+          className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground hover:bg-accent/80 border-2 border-blue-400 hover:border-blue-500"
           onClick={() => window.open(`/pptedit/${copy?.id}`,'_blank')}
         >
-          PPT制作
+          <span className="font-bold text-blue-500">PPT制作</span>
         </Button>
         <Button 
           variant="outline" 
           size="sm"
           onClick={saveNovelCopy}
-          className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground hover:bg-accent/80"
+          className="rounded-lg bg-accent px-2 py-1 text-sm  hover:bg-accent/80"
         >
           保存
         </Button>
-        <div className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground">{saveStatus}</div>
-        <div className={charsCount ? "rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground" : "hidden"}>
-          {charsCount} Words
-        </div>
+        
         <Button 
           variant="outline" 
           size="sm"
