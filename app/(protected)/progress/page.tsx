@@ -96,33 +96,43 @@ export default function ProgressPage() {
   }
 
   const handleDragEnd = async (result: any) => {
-    // // 如果没有移动位置或者移动到无效位置，直接返回
-    // if (!result.destination || result.source.index === result.destination.index) return
+      // 如果没有移动位置或者移动到无效位置，直接返回
+      if (!result.destination) return
+      
+      // console.log(result.destination)
+      // console.log(result.source)
+      
+      // 获取当前拖拽的对象
+      // const draggedCopy = copies.find(copy => copy.id === result.draggableId);
+      // console.log('当前拖拽的对象:', draggedCopy);
+      
+      // 保存原始列表用于回滚
+      const originalCopies = [...copies]
+      
+      // 只更新拖拽对象的status
+      const updatedCopies = copies.map(copy => {
+        if (copy.id === result.draggableId) {
+          return {
+            ...copy,
+            status: result.destination.droppableId
+          }
+        }
+        return copy
+      })
 
-    // 保存原始列表用于回滚
-    const originalCopies = [...copies]
+      // 先更新本地状态
+      setCopies(updatedCopies)
 
-    // 创建新的临时列表
-    const items = Array.from(copies)
-    const [reorderedItem] = items.splice(result.source.index, 1)
-    // 更新状态为目标列的状态
-    reorderedItem.status = result.destination.droppableId
-    console.log( reorderedItem.status)
-    items.splice(result.destination.index, 0, reorderedItem)
-
-    // 更新服务器顺序
+    // 批量更新服务器数据
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('/api/copy', {
+      const response = await fetch('/api/copy/batch', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({
-          id: reorderedItem.id,
-          status: result.destination.droppableId
-        })
+        body: JSON.stringify(updatedCopies)
       })
 
       if (!response.ok) {
@@ -130,11 +140,8 @@ export default function ProgressPage() {
       }
       toast({
         title: '更新成功',
-        description: '文案状态已更新',
+        description: '文案状态和顺序已更新',
       })
-
-      // 只有在服务器返回成功后才更新本地状态
-      setCopies(items)
     } catch (error) {
       console.error('Error updating order:', error)
       // 回滚到原始列表
