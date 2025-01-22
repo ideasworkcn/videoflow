@@ -32,7 +32,8 @@ const RevealPresentation = forwardRef<RevealPresentationHandle, RevealPresentati
         if (revealInstance.current) {
           revealInstance.current.slide(index);
         }
-      }
+      },
+     
     }));
 
     // Initialize Reveal.js on mount
@@ -72,10 +73,44 @@ const RevealPresentation = forwardRef<RevealPresentationHandle, RevealPresentati
     // Handle content updates
     useEffect(() => {
       if (revealInstance.current) {
+        // 保存当前幻灯片索引
         const currentIndex = revealInstance.current.getState().indexh;
-        // Reinitialize and maintain current slide position
+
+        // 完全移除旧的slides
+        const slidesContainer = revealRef.current?.querySelector('.slides');
+        if (slidesContainer) {
+          slidesContainer.innerHTML = `
+            <section data-markdown
+                     data-separator-notes="^note:"
+                     data-separator-vertical="^---">
+              <textarea data-template>${content}</textarea>
+            </section>
+          `;
+        }
+
+        // 安全销毁实例
+        if (revealInstance.current.isReady()) {
+          revealInstance.current.destroy();
+        }
+        
+        // 重新初始化
+        revealInstance.current = new Reveal(revealRef.current!, {
+          autoAnimate: true,
+          plugins: [Markdown, Highlight, Notes],
+          controls: true,
+          controlsTutorial: true,
+          controlsLayout: 'bottom-right',
+          controlsBackArrows: 'faded',
+          progress: true,
+          fullscreen: true,
+          embedded: true
+        });
+      
+        
         revealInstance.current.initialize().then(() => {
+          // 恢复之前的幻灯片位置
           revealInstance.current?.slide(currentIndex);
+          console.log(currentIndex)
         });
       }
     }, [content]);
@@ -91,8 +126,10 @@ const RevealPresentation = forwardRef<RevealPresentationHandle, RevealPresentati
           >
             <textarea 
               data-template
-              defaultValue={content}
-            />
+              
+            >
+              {content}
+              </textarea>
           </section>
         </div>
       </div>

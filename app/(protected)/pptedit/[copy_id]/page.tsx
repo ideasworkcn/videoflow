@@ -224,6 +224,7 @@ export default function PPTGenerationPage() {
     let pptContent = pages.join("\n---\n")
     setPptContent(pptContent);
     // console.log(pages)
+ 
   };
 
   const deletePage = (index: number) => {
