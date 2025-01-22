@@ -1,19 +1,22 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getUser } from '@/lib/authUtils'
-getUser
+
 // DELETE delete a copy
 export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
-) {
+): Promise<Response> {
   try {
     const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
     const { id } = params
     // 先查询文案所属用户
@@ -63,7 +66,7 @@ export async function DELETE(
 export async function GET(
   request: Request,
   { params }: { params: { id: string } }
-) {
+): Promise<Response> {
   try {
     const { id } = params
     

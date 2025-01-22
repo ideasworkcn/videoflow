@@ -1,17 +1,21 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getUser } from '@/lib/authUtils';
+
 // 更新字幕
 export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
-) {
-  const userid = await getUser(request)
-  if (!userid || userid instanceof NextResponse) {
-    return userid || NextResponse.json(
+): Promise<Response> {
+  const userid = await getUser(request);
+  if (!userid) {
+    return NextResponse.json(
       { error: '未授权或登录信息过期，请登录' },
       { status: 401 }
-    )
+    );
+  }
+  if (userid instanceof NextResponse) {
+    return userid;
   }
   try {
     const { id } = params;
@@ -22,7 +26,6 @@ export async function PUT(
       where: { id },
       data: {
         subtitle_text: body.subtitle_text,
-        
       }
     });
 
@@ -46,7 +49,7 @@ export async function PUT(
 export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
-) {
+): Promise<Response> {
   try {
     const { id } = params;
 
@@ -55,7 +58,7 @@ export async function DELETE(
       where: { id }
     });
 
-    return NextResponse.json({ success: true });
+    return new Response(null, { status: 204 });
 
   } catch (error) {
     console.error('Failed to delete subtitle:', error);
@@ -65,7 +68,3 @@ export async function DELETE(
     );
   }
 }
-
-
-
-  

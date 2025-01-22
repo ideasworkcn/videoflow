@@ -7,7 +7,7 @@ import { getUser } from '@/lib/authUtils'
 export async function GET(
   request: Request,
   { params }: { params: { topic_id: string } }
-) {
+): Promise<Response> {
   try {
     const { searchParams } = new URL(request.url)
     const topicId = searchParams.get('topic_id') || params.topic_id
@@ -19,11 +19,14 @@ export async function GET(
       )
     }
     const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
 
     const topicCopies = await prisma.vms_copy.findMany({
@@ -55,19 +58,22 @@ export async function GET(
     )
   }
 }
+
 // POST create new copy
-export async function POST(request: Request) {
+export async function POST(request: Request): Promise<Response> {
   try {
     const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (userid instanceof NextResponse) {
+      return userid
+    }
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
     }
     const body = await request.json()
 
-    
     // Validate required fields
     if (!body.topic_id) {
       return NextResponse.json(
@@ -99,7 +105,7 @@ export async function POST(request: Request) {
 
     const newCopy = await prisma.vms_copy.create({
       data: {
-        id: crypto.randomUUID(), // Add required id field
+        id: crypto.randomUUID(),
         topic_id: body.topic_id,
         title: body.title,
         intro: body.intro || '',
@@ -121,17 +127,22 @@ export async function POST(request: Request) {
     )
   }
 }
+
 // PUT update copy
-export async function PUT(request: Request) {
+export async function PUT(request: Request): Promise<Response> {
   try {
     const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
     }
+    if (userid instanceof NextResponse) {
+      return userid
+    }
     const body = await request.json()
+    
     // 先查询文案所属用户
     const copy = await prisma.vms_copy.findUnique({
       where: { id: body.id }

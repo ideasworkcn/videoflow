@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from '@/lib/prisma';
-import moment from "moment";
 import { getUser } from "@/lib/authUtils";
-const COS = require('cos-nodejs-sdk-v5');
-const tencentcloud = require("tencentcloud-sdk-nodejs-asr"); 
+const tencentcloud = require("tencentcloud-sdk-nodejs-asr");
 
 const AsrClient = tencentcloud.asr.v20190614.Client;
 
@@ -22,31 +20,28 @@ const clientConfig = {
 };
 
 const client = new AsrClient(clientConfig);
-
-// 初始化COS客户端
-const cos = new COS({
-  SecretId: process.env.TENCENT_SECRET_ID,
-  SecretKey: process.env.TENCENT_SECRET_KEY,
-});
-
 // 创建识别任务并上传文件到OSS
-export async function POST(request: Request) {
-  const userid = await getUser(request)
-  if (!userid || userid instanceof NextResponse) {
-    return userid || NextResponse.json(
+export async function POST(request: Request): Promise<Response> {
+  const userid = await getUser(request);
+  if (!userid) {
+    return NextResponse.json(
       { error: '未授权或登录信息过期，请登录' },
       { status: 401 }
-    )
+    );
   }
+  if (userid instanceof NextResponse) {
+    return userid;
+  }
+
   try {
-    const { fileUrl,filekey } = await request.json();
+    const { fileUrl, filekey } = await request.json();
     if (!fileUrl) {
       return NextResponse.json(
         { error: "fileUrl is required" },
         { status: 400 }
       );
     }
-   
+
     // 创建语音识别任务
     const params = {
       EngineModelType: "16k_zh", // 16k中文通用模型
@@ -65,7 +60,7 @@ export async function POST(request: Request) {
     if (!data?.Data?.TaskId) {
       throw new Error("Invalid response data from CreateRecTask");
     }
-    
+
     // 创建新的vms_asr记录
     const newSubtitle = await prisma.vms_asr.create({
       data: {
@@ -74,11 +69,10 @@ export async function POST(request: Request) {
         status: "0", // 0表示处理中
         filekey: filekey,
         create_time: new Date(),
-        userid:'',
-        subtitle_text:'',
+        userid: userid,
+        subtitle_text: '',
       },
     });
-    console.log(newSubtitle)
 
     // 将BigInt转换为字符串以避免序列化问题
     const serializedSubtitle = {

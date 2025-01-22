@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma'
 import { VmsScript } from '@/types/Model'
 import { getUser } from '@/lib/authUtils'
 
-export async function GET(request: Request) {
+export async function GET(request: Request): Promise<Response> {
   try {
     const { searchParams } = new URL(request.url)
     const copy_id = searchParams.get('copy_id')
@@ -31,14 +31,18 @@ export async function GET(request: Request) {
     )
   }
 }
-export async function POST(request: Request) {
+
+export async function POST(request: Request): Promise<Response> {
   try {
     const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
     const body = await request.json()
     const scriptData: VmsScript = body
@@ -46,9 +50,9 @@ export async function POST(request: Request) {
     const newScript = await prisma.vms_script.create({
       data: {
         ...scriptData,
-        id: crypto.randomUUID(), // 生成 UUID
+        id: crypto.randomUUID(),
         finished: scriptData.finished || false,
-        user_id:userid
+        user_id: userid
       }
     })
 
@@ -62,18 +66,21 @@ export async function POST(request: Request) {
   }
 }
 
-export async function PUT(request: Request) {
+export async function PUT(request: Request): Promise<Response> {
   try {
     const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
     }
+    if (userid instanceof NextResponse) {
+      return userid
+    }
     const body = await request.json()
     const scriptData: VmsScript = body
-    // 先查询脚本所属用户
+    
     const script = await prisma.vms_script.findUnique({
       where: { id: scriptData.id }
     })
@@ -85,7 +92,6 @@ export async function PUT(request: Request) {
       )
     }
     
-    // 检查当前用户是否有权限修改
     if (script.user_id !== userid) {
       return NextResponse.json(
         { error: '无权修改他人脚本' },
@@ -93,11 +99,9 @@ export async function PUT(request: Request) {
       )
     }
 
-
     if (!scriptData.id) {
       return NextResponse.json({ error: 'Script ID is required' }, { status: 400 })
     }
-
 
     const updatedScript = await prisma.vms_script.update({
       where: { id: scriptData.id },

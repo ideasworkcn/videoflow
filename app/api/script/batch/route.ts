@@ -3,14 +3,17 @@ import { VmsScript,AiScript } from '@/types/Model'
 import prisma from '@/lib/prisma'
 import { getUser } from '@/lib/authUtils'
 
-export async function PUT(req: Request) {
+export async function PUT(req: Request): Promise<Response> {
   try {
     const userid = await getUser(req)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
-        { error: '未授权或登录信息过期，请登录' },
+    if (!userid) {
+      return new NextResponse(
+        JSON.stringify({ error: '未授权或登录信息过期，请登录' }),
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
 
     const scripts: VmsScript[] = await req.json()
@@ -28,22 +31,27 @@ export async function PUT(req: Request) {
 
     await Promise.all(updatePromises)
 
-    return NextResponse.json({ message: '脚本顺序更新成功' }, { status: 200 })
+    return new NextResponse(
+      JSON.stringify({ message: '脚本顺序更新成功' }),
+      { status: 200 }
+    )
   } catch (error) {
     console.error('Error updating script order:', error)
-    return NextResponse.json(
-      { error: '脚本顺序更新失败' },
+    return new NextResponse(
+      JSON.stringify({ error: '脚本顺序更新失败' }),
       { status: 500 }
     )
   }
 }
 
-
-export async function POST(req: Request) {
+export async function POST(req: Request): Promise<Response> {
   try {
     const token = req.headers.get('Authorization')?.replace('Bearer ', '')
     if (!token) {
-      return NextResponse.json({ error: '未授权' }, { status: 401 })
+      return new NextResponse(
+        JSON.stringify({ error: '未授权' }),
+        { status: 401 }
+      )
     }
 
     const scripts: AiScript[] = await req.json()
@@ -70,11 +78,14 @@ export async function POST(req: Request) {
 
     await Promise.all(createPromises)
 
-    return NextResponse.json({ message: '脚本批量创建成功' }, { status: 200 })
+    return new NextResponse(
+      JSON.stringify({ message: '脚本批量创建成功' }),
+      { status: 200 }
+    )
   } catch (error) {
     console.error('Error creating scripts:', error)
-    return NextResponse.json(
-      { error: '脚本批量创建失败' },
+    return new NextResponse(
+      JSON.stringify({ error: '脚本批量创建失败' }),
       { status: 500 }
     )
   }

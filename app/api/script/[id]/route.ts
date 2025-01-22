@@ -5,14 +5,17 @@ import { getUser } from '@/lib/authUtils'
 export async function DELETE(
   req: Request,
   { params }: { params: { id: string } }
-) {
+): Promise<Response> {
   try {
     const userid = await getUser(req)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
     const scriptDB = await prisma.vms_script.findUnique({
       where: { id: params.id }
@@ -42,6 +45,9 @@ export async function DELETE(
     return NextResponse.json(script)
   } catch (error) {
     console.error('[SCRIPT_DELETE]', error)
-    return new NextResponse('Internal Error', { status: 500 })
+    return NextResponse.json(
+      { error: 'Internal Error' },
+      { status: 500 }
+    )
   }
 }

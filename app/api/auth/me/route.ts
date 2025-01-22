@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getUser } from '@/lib/authUtils'
+export const dynamic = 'force-dynamic' 
 
-export async function GET(request: Request) {
+export async function GET(request: Request): Promise<Response> {
   try {
     const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
 
     // Get user from database

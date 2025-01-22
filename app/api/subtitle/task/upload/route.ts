@@ -7,13 +7,16 @@ const cos = new COS({
   SecretKey: process.env.TENCENT_SECRET_KEY,
 });
 
-export async function POST(request: Request) {
-  const userid = await getUser(request)
-  if (!userid || userid instanceof NextResponse) {
-    return userid || NextResponse.json(
+export async function POST(request: Request): Promise<NextResponse> {
+  const userid = await getUser(request);
+  if (!userid) {
+    return NextResponse.json(
       { error: '未授权或登录信息过期，请登录' },
       { status: 401 }
-    )
+    );
+  }
+  if (userid instanceof NextResponse) {
+    return userid;
   }
   try {
     const formData = await request.formData();
@@ -72,5 +75,3 @@ export async function POST(request: Request) {
     );
   }
 }
-
-

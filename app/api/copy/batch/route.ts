@@ -3,14 +3,17 @@ import { VmsCopy } from '@/types/Model'
 import prisma from '@/lib/prisma'
 import { getUser } from '@/lib/authUtils'
 
-export async function PUT(req: Request) {
+export async function PUT(req: Request): Promise<Response> {
   try {
     const userid = await getUser(req)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
 
     const copies: VmsCopy[] = await req.json()
@@ -20,7 +23,7 @@ export async function PUT(req: Request) {
       await prisma.vms_copy.update({
         where: { id: copy.id },
         data: {
-          status:copy.status,
+          status: copy.status,
           pxh: copy.pxh
         }
       })

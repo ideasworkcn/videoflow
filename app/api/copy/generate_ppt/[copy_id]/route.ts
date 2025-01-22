@@ -7,22 +7,24 @@ const openai = new OpenAI({
     baseURL: 'https://api.deepseek.com',
     apiKey: process.env.OPENAI_API_KEY,
 });
+
 export async function GET(
   request: NextRequest,
   { params }: { params: { copy_id: string } }
-) {
+): Promise<Response> {
   try {
-    const userid = await getUser(request)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    const userid = await getUser(request);
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
-      )
+      );
     }
-    // 从路径参数中获取copy_id
+    if (userid instanceof NextResponse) {
+      return userid;
+    }
+
     const { copy_id } = params;
-    
-    // 验证copy_id是否存在
     if (!copy_id) {
       return NextResponse.json(
         { error: '文案ID不能为空' }, 
@@ -30,7 +32,6 @@ export async function GET(
       );
     }
 
-    // Fetch copy from database with error handling
     const copy = await prisma.vms_copy.findUnique({
       where: { id: copy_id }
     });
@@ -39,12 +40,10 @@ export async function GET(
       return NextResponse.json({ error: 'Copy not found' }, { status: 404 });
     }
 
-    // Validate rich_content exists
     if (!copy.rich_content) {
       return NextResponse.json({ error: 'No rich content found' }, { status: 400 });
     }
 
-    // Generate PPT content using OpenAI
     const prompt = `请根据以下文案内容创建PPT演示文稿：
     1. 第一页为标题页，使用文案标题
     2. 将内容分解为逻辑清晰的部分，每个部分聚焦一个核心观点
@@ -72,7 +71,6 @@ export async function GET(
 
     const pptContent = completion.choices[0].message.content || '';
 
-    // Clean and validate generated content
     const cleanedPptContent = pptContent
       .replace(/```markdown/g, '')
       .replace(/```/g, '')
@@ -82,7 +80,6 @@ export async function GET(
       return NextResponse.json({ error: 'Failed to generate PPT content' }, { status: 500 });
     }
 
-    // Update database with new PPT content
     const updatedCopy = await prisma.vms_copy.update({
       where: { id: copy_id },
       data: { ppt_content: cleanedPptContent },

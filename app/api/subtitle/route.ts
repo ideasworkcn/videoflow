@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getUser } from '@/lib/authUtils';
-// 获取字幕历史记录
-export async function GET(request: Request) {
+export const dynamic = 'force-dynamic';
+export async function GET(request: Request): Promise<Response> {
   try {
-    const userid = await getUser(request)
+    const userid = await getUser(request);
     if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
-        { error: '未授权或登录信息过期，请登录' },
-        { status: 401 }
-      )
+      return new Response(
+        JSON.stringify({ error: '未授权或登录信息过期，请登录' }),
+        { status: 401, headers: { 'Content-Type': 'application/json' } }
+      );
     }
     const subtitles = await prisma.vms_asr.findMany({
       where: {
@@ -24,15 +24,17 @@ export async function GET(request: Request) {
     const serializedSubtitles = subtitles.map(subtitle => ({
       ...subtitle,
       id: subtitle.id.toString(),
-      task_id: subtitle.task_id?.toString() // Convert BigInt task_id to string
+      task_id: subtitle.task_id?.toString()
     }));
 
-    return NextResponse.json(serializedSubtitles);
+    return new Response(JSON.stringify(serializedSubtitles), {
+      headers: { 'Content-Type': 'application/json' }
+    });
   } catch (error) {
     console.error('Failed to fetch subtitles:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch subtitles' },
-      { status: 500 }
-    );
+    return new Response(JSON.stringify({ error: 'Failed to fetch subtitles' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
   }
 }

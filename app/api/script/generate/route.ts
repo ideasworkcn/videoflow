@@ -9,20 +9,23 @@ const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
 });
 
-export async function POST(req: Request) {
+export async function POST(req: Request): Promise<NextResponse> {
   try {
     const userid = await getUser(req)
-    if (!userid || userid instanceof NextResponse) {
-      return userid || NextResponse.json(
+    if (!userid) {
+      return NextResponse.json(
         { error: '未授权或登录信息过期，请登录' },
         { status: 401 }
       )
+    }
+    if (userid instanceof NextResponse) {
+      return userid
     }
     const { searchParams } = new URL(req.url)
     const copy_id = searchParams.get('copy_id')
     
     if (!copy_id) {
-      return new NextResponse('Copy ID is required', { status: 400 })
+      return NextResponse.json({ error: 'Copy ID is required' }, { status: 400 })
     }
 
     // Get copy rich content
@@ -36,7 +39,7 @@ export async function POST(req: Request) {
     })
 
     if (!copy || !copy.rich_content) {
-      return new NextResponse('Copy not found', { status: 404 })
+      return NextResponse.json({ error: 'Copy not found' }, { status: 404 })
     }
 
     // Parse rich content to generate scripts
@@ -84,15 +87,15 @@ export async function POST(req: Request) {
 
     const content = completion.choices[0].message.content;
     if (!content) {
-      throw new Error('No content in completion response');
+      return NextResponse.json({ error: 'No content in completion response' }, { status: 500 })
     }
     
     const generatedScripts = JSON.parse(content);
     const scripts: AiScript[] = generatedScripts.scripts || [];
 
-    return NextResponse.json(scripts)
+    return NextResponse.json({ scripts })
   } catch (error) {
     console.log('[SCRIPT_GENERATE]', error)
-    return new NextResponse('Internal Error', { status: 500 })
+    return NextResponse.json({ error: 'Internal Error' }, { status: 500 })
   }
 }
