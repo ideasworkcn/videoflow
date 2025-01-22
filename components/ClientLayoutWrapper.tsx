@@ -21,6 +21,16 @@ export default function ClientLayoutWrapper({
       </>
     );
   }  
+  if (pathname?.includes('/music')) {
+    return (
+      <>
+      <Header />
+        <main className="flex-grow">
+          {children}
+        </main>
+      </>
+    );
+  }  
 
   return  (
     <>

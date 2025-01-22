@@ -276,7 +276,9 @@ export default function PPTGenerationPage() {
     <div className="flex flex-col md:flex-row max-h-screen w-full">
       <div className="flex-1 w-full md:w-4/5 bg-gray-100 p-6 overflow-hidden">
         <div className={`w-full h-full aspect-w-16 aspect-h-9 rounded-lg    bg-slate-200 `} >
-        <Suspense fallback={<div>Loading presentation...</div>}>
+        <Suspense fallback={<div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>}>
         <LazyRevealPresentation
           ref={revealRef}
           content={pptContent}

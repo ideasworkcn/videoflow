@@ -112,12 +112,12 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
             const heading = parsedContent.content.find((item: any) => item.type === 'heading');
             const paragraph = parsedContent.content.find((item: any) => item.type === 'paragraph');
             
-            if (heading?.content?.[0]?.text) {
-              copy.title = heading.content[0].text;
-            }
-            if (paragraph?.content?.[0]?.text) {
-              copy.intro = paragraph.content[0].text;
-            }
+            // if (heading?.content?.[0]?.text) {
+            //   copy.title = heading.content[0].text;
+            // }
+            // if (paragraph?.content?.[0]?.text) {
+            //   copy.intro = paragraph.content[0].text;
+            // }
           }
         } catch (error) {
           console.error('Error parsing content:', error);

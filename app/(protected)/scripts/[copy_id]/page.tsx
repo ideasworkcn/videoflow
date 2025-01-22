@@ -46,11 +46,13 @@ export default function ScriptsPage() {
 
   // Get unique locations from scripts
   const locations = useMemo(() => {
+    if (!Array.isArray(scripts)) return []  // 添加数组检查
     const locs = new Set(scripts.map(script => script.location).filter(Boolean))
     return Array.from(locs)
   }, [scripts])
 
   const filteredScripts = useMemo(() => {
+    if (!Array.isArray(scripts)) return []  // 添加数组检查
     let filtered = scripts
     
     // Filter by search query
@@ -92,7 +94,7 @@ export default function ScriptsPage() {
       }
       
       const data = await response.json()
-      setScripts(data)
+      setScripts(Array.isArray(data) ? data : [])  // Ensure data is an array
       
       toast({
         title: '数据获取成功',
@@ -105,6 +107,7 @@ export default function ScriptsPage() {
         description: error instanceof Error ? error.message : '未知错误',
         variant: 'destructive'
       })
+      setScripts([])  // 出错时设置为空数组
     } finally {
       setLoading(false)
     }
@@ -287,7 +290,9 @@ export default function ScriptsPage() {
       }
 
       const data = await response.json()
-      setGeneratedScripts(data)
+      // Ensure data is an array
+      console.log(data)
+      setGeneratedScripts(Array.isArray(data.scripts) ? data.scripts : [])
       setShowGeneratedDialog(true)
       
       toast({
@@ -301,6 +306,8 @@ export default function ScriptsPage() {
         description: error instanceof Error ? error.message : '未知错误',
         variant: 'destructive'
       })
+      // Set empty array on error
+    setGeneratedScripts([])
     } finally {
       setIsGenerating(false)
     }
