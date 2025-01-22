@@ -1,5 +1,6 @@
 # VideoFlow 视频制作管理平台
-项目测试地址：
+项目测试地址：http://129.226.159.129:3000
+
 
 ## 产品概述
 VideoFlow 是一款专注于提升企业视频制作效率的全流程管理平台，特别适用于：
@@ -51,7 +52,7 @@ VideoFlow 是一款专注于提升企业视频制作效率的全流程管理平�
    npm install
    ```
 2. 配置环境变量
-   - 复制 `.env copy` 为 `.env`
+   - 复制 `.env.copy` 为 `.env`
    - 填写必要的 API 密钥，其中 AI 辅助使用 DeepSeek API，请访问 https://platform.deepseek.com/usage 获取 API Key
    - 文件上传使用腾讯云 COS，请在 `.env` 文件中配置以下参数：
      ```
