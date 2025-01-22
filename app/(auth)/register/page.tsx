@@ -72,6 +72,16 @@ export default function RegisterPage() {
           注册
         </Button>
       </form>
+      <div className="mt-4 text-center">
+        <span className="text-sm text-gray-600">已有账户？</span>
+        <Button 
+          variant="link" 
+          className="text-sm p-0"
+          onClick={() => router.push('/login')}
+        >
+          立即登录
+        </Button>
+      </div>
     </div>
   )
 }
