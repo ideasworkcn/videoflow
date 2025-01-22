@@ -916,7 +916,7 @@ useEffect(() => {
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                   <DialogTrigger asChild>
                     
-                    <Button variant="ghost" className="bg-primary/10 hover:bg-primary/20">
+                    <Button variant="default">
                       模板
                     </Button>
                   </DialogTrigger>
