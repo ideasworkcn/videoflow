@@ -30,6 +30,22 @@ VideoFlow 是一款专注于提升企业视频制作效率的全流程管理平�
 - 团队协作：支持多人协同工作
 
 ## 运行步骤
+0. 在 Ubuntu 上安装 Node.js
+   ```bash
+   # 更新软件包列表
+   sudo apt update
+
+   # 安装 Node.js（这将安装最新稳定版）
+   sudo apt install nodejs
+
+   # 安装 npm（Node.js 的包管理器）
+   sudo apt install npm
+
+   # 验证安装
+   node -v
+   npm -v
+   ```
+
 1. 安装依赖
    ```bash
    npm install
