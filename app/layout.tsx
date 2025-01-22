@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./prosemirror.css";
-import Footer from '@/components/Footer'
-import Header from '@/components/Header'
 import { Toaster } from "@/components/ui/toaster"
 import ClientLayoutWrapper from '@/components/ClientLayoutWrapper'
 
@@ -25,7 +23,6 @@ export default function RootLayout({
           {children}
           </ClientLayoutWrapper>
 
-            <Footer />
           </div>
           <Toaster />
       </body>

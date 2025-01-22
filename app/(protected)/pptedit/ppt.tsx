@@ -1,6 +1,6 @@
-import React, { useEffect, forwardRef, useImperativeHandle } from 'react';
-
-// @ts-ignore
+"use client";
+import { useEffect, useRef, forwardRef, useImperativeHandle } from "react";
+// @ts-ignore - Reveal.js doesn't have TypeScript definitions
 import Reveal from "reveal.js";
 // @ts-ignore
 import Markdown from "reveal.js/plugin/markdown/markdown.esm.js";
@@ -8,20 +8,39 @@ import Markdown from "reveal.js/plugin/markdown/markdown.esm.js";
 import Highlight from "reveal.js/plugin/highlight/highlight.esm.js";
 // @ts-ignore
 import Notes from "reveal.js/plugin/notes/notes.esm.js";
-import "reveal.js/dist/reveal.css";
-import "reveal.js/plugin/highlight/zenburn.css";
-import "reveal.js/dist/theme/white.css";
 
-
-interface PPTProps {
-  pptContent: string;
+// Props interface for the component
+interface RevealPresentationProps {
+  content: string; // Markdown content for the presentation
+  onSlideChange?: (index: number) => void; // Callback when slide changes
 }
 
-const initializeReveal = (element: HTMLDivElement) => {
-    if (!element) return null;
-  
-    try {
-      const instance = new Reveal(element, {
+// Handle interface for external control
+export interface RevealPresentationHandle {
+  goToSlide: (index: number) => void; // Method to navigate to specific slide
+}
+
+// Main presentation component with forwardRef
+const RevealPresentation = forwardRef<RevealPresentationHandle, RevealPresentationProps>(
+  ({ content, onSlideChange }, ref) => {
+    const revealRef = useRef<HTMLDivElement>(null); // Ref for the container
+    const revealInstance = useRef<Reveal.Api | null>(null); // Ref for Reveal instance
+
+    // Expose methods to parent component
+    useImperativeHandle(ref, () => ({
+      goToSlide: (index: number) => {
+        if (revealInstance.current) {
+          revealInstance.current.slide(index);
+        }
+      }
+    }));
+
+    // Initialize Reveal.js on mount
+    useEffect(() => {
+      if (!revealRef.current) return;
+
+      // Create new Reveal instance with configuration
+      revealInstance.current = new Reveal(revealRef.current, {
         autoAnimate: true,
         plugins: [Markdown, Highlight, Notes],
         controls: true,
@@ -30,70 +49,58 @@ const initializeReveal = (element: HTMLDivElement) => {
         controlsBackArrows: 'faded',
         progress: true,
         fullscreen: true,
-        embedded: true 
+        embedded: true
       });
-  
-      instance.initialize();
-      return instance;
-    } catch (error) {
-      console.error('Failed to initialize Reveal.js:', error);
-      return null;
-    }
-  };
 
-const PPTComponent = forwardRef<Reveal.Api, PPTProps>(({ pptContent }, ref) => {
-  const revealRef = React.useRef<HTMLDivElement>(null);
-  const revealInstance = React.useRef<Reveal.Api | null>(null);
+      revealInstance.current.initialize();
 
-  const refreshReveal = (index?: number) => {
-    if (!revealRef.current) return;
-  
-    const newInstance = initializeReveal(revealRef.current);
-    if (newInstance) {
-      revealInstance.current = newInstance;
-      if (index !== undefined) {
-        setTimeout(() => {
-          newInstance.slide(index);
-        }, 0);
+      // Add slide change listener if callback provided
+      if (onSlideChange) {
+        revealInstance.current.on('slidechanged', (event: { indexh: number; }) => {
+          onSlideChange(event.indexh);
+        });
       }
-    }
-  };
 
-  useImperativeHandle(ref, () => ({
-    toSlide: (index: number) => revealInstance.current?.slide(index),
-    refreshCurrentSlide: () => revealInstance.current?.sync(),
-    refresh: (index: number) => refreshReveal(index)
-  }));
+      // Cleanup on unmount
+      return () => {
+        if (revealInstance.current?.isReady()) {
+          revealInstance.current.destroy();
+        }
+      };
+    }, []);
 
-  useEffect(() => {
-    if (revealRef.current) {
-      revealInstance.current = initializeReveal(revealRef.current);
-    }
-  }, []);
+    // Handle content updates
+    useEffect(() => {
+      if (revealInstance.current) {
+        const currentIndex = revealInstance.current.getState().indexh;
+        // Reinitialize and maintain current slide position
+        revealInstance.current.initialize().then(() => {
+          revealInstance.current?.slide(currentIndex);
+        });
+      }
+    }, [content]);
 
-  useEffect(() => {
-    if (revealInstance.current) {
-      const currentIndex = revealInstance.current.getState().indexh;
-      refreshReveal(currentIndex);
-    }
-  }, [pptContent]);
-
-  return (
-    <div className="reveal reveal-edit w-full" ref={revealRef}>
-      <div className="slides">
-        <section
-          data-markdown=""
-          data-separator-notes="^note:"
-          data-separator-vertical="^---"
-        >
-          <textarea 
-            data-template
-            defaultValue={pptContent}
-          />
-        </section>
+    // Render presentation container
+    return (
+      <div className="reveal reveal-edit w-full" ref={revealRef}>
+        <div className="slides">
+          <section
+            data-markdown=""
+            data-separator-notes="^note:"
+            data-separator-vertical="^---"
+          >
+            <textarea 
+              data-template
+              defaultValue={content}
+            />
+          </section>
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 
-export default PPTComponent;
+// Set display name for debugging
+RevealPresentation.displayName = 'RevealPresentation';
+
+export default RevealPresentation;

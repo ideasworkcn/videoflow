@@ -221,6 +221,14 @@ export default function ReadPage() {
         </div>
       </div>
 
+       {/* Highlight line */}
+       <div 
+          className="fixed top-1/2 left-0 right-0 h-[8rem] bg-white/10 pointer-events-none"
+          style={{
+            transform: 'translateY(-50%)',
+          }}
+        />
+
       {/* Text Area */}
       <div
         ref={scrollAreaRef}
@@ -228,13 +236,13 @@ export default function ReadPage() {
       >
         <div className={transformEnabled ? "h-1/2" : "h-1/3 mt-24"} />
         <div
-          className="bg-gray-900 text-left p-8 h-max"
+          className="bg-black text-left p-8 h-max"
           style={{
             fontSize,
             transform: transformEnabled ? "rotateX(180deg)" : "none",
           }}
         >
-          <div className="h-max py-20 bg-gray-900 leading-tight whitespace-pre-line">
+          <div className="h-max py-20 bg-blask leading-tight whitespace-pre-line">
             {text}
           </div>
         </div>

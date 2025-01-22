@@ -1,21 +1,17 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
-import { useParams,useRouter } from "next/navigation";
+import { Suspense,useEffect, useState, useRef } from "react";
+import { useParams } from "next/navigation";
 import { VmsCopy } from "@/types/Model";
 import { toast } from '@/hooks/use-toast'
 import React from 'react';
-// import PPTComponent from './ppt';
-// 将 PPTComponent 的导入改为动态导入
+import "reveal.js/dist/reveal.css";
+import "reveal.js/plugin/highlight/zenburn.css";
+import "reveal.js/dist/theme/white.css";
 import dynamic from 'next/dynamic';
-
-// 使用 dynamic 导入并禁用 SSR
-const PPTComponent = dynamic(() => import('../ppt'), {
-  ssr: false,
-  loading: () => <p>Loading PPT...</p>
-});
+const LazyRevealPresentation = React.lazy(() => import('../ppt'));
+import { RevealPresentationHandle } from '../ppt';
 
 export default function PPTGenerationPage() {
-    const router = useRouter();
   const searchParams = useParams();
   const copy_id = searchParams.copy_id;
   const [copy, setCopy] = useState<VmsCopy | null>(null);
@@ -24,8 +20,13 @@ export default function PPTGenerationPage() {
   const [pptContent, setPptContent] = useState<string>(pages.join('\n---\n'));
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false); // 新增生成状态
-  const pptKey = useRef(0);
-  const pptRef = useRef<any>(null);
+  const revealRef = useRef<RevealPresentationHandle>(null);
+
+  const jumpToSlide = (index: number) => {
+    if (revealRef.current) {
+      revealRef.current.goToSlide(index);
+    }
+  };
   
   const gradients = [
     'linear-gradient(to right, #4ade80, #3b82f6)' , // green-400 to blue-500
@@ -56,18 +57,19 @@ export default function PPTGenerationPage() {
     };
   }, [gradients]); // 添加 gradients 作为依赖项
 
-  useEffect(() => {
-    pptKey.current++;
-  }, [pptContent]);
+
 
   const fetchCopy = async () => {
     try {
       if (!copy_id) return;
       
-      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      if (!token) {
-        throw new Error('No authentication token found');
-      }
+       // 确保在客户端执行
+       if (typeof window === 'undefined') return;
+      
+       const token = localStorage.getItem('token');
+       if (!token) {
+         throw new Error('No authentication token found');
+       }
       
       const response = await fetch(`/api/copy/${copy_id}`, {
         headers: {
@@ -107,15 +109,11 @@ export default function PPTGenerationPage() {
   };
 
     useEffect(() => {
-     
         console.log(copy_id)
-    if (copy_id) {
-      fetchCopy();
-      
-    }
+        if (copy_id) {
+          fetchCopy();
+        }
   }, [copy_id]);
-
-
 
   const generatePPT = async () => {
     try {
@@ -164,7 +162,6 @@ export default function PPTGenerationPage() {
       setIsGenerating(false); // 无论成功失败，最后都设置为false
     }
   };
-
 
   const savePPT = async () => {
     try {
@@ -215,11 +212,14 @@ export default function PPTGenerationPage() {
     const newContent = `\n## 新幻灯片${index?index+2:pages.length+1}\n`;
     
     if (typeof index === 'number') {
+
       pages.splice(index + 1, 0, newContent);
+      setCurrentSlide(index+1)
     } else {
       pages.push(newContent);
+      setCurrentSlide(pages.length)
+
     }
-    
     setPages(pages);
     let pptContent = pages.join("\n---\n")
     setPptContent(pptContent);
@@ -244,43 +244,19 @@ export default function PPTGenerationPage() {
     if (currentSlide >= newPages.length) {
       setCurrentSlide(newPages.length - 1);
     }
-    
-    // Refresh PPT view
-    if (pptRef.current) {
-      pptRef.current.refresh(currentSlide >= newPages.length ? newPages.length - 1 : currentSlide);
-    }
-  };
+   
+};
+
 
   const updatePage = (index: number, content: string) => {
     const newPages = [...pages];
     newPages[index] = content;
     setPages(newPages);
     setPptContent(newPages.join("\n---\n"));
-    if (pptRef.current) {
-      pptRef.current.refreshCurrentSlide();
-    }
+    setCurrentSlide(index)
   };
-  const toSlide = (index: number) => {
-    // console.log(pptContent)
-    if (index < 0 || index >= pages.length) {
-      console.error('Invalid slide index:', index);
-      return;
-    }
-    
-    setCurrentSlide(index);
-    if (pptRef.current) {
-      try {
-        pptRef.current.toSlide(index);
-      } catch (error) {
-        console.error('Error navigating to slide:', error);
-        toast({
-          title: '导航失败',
-          description: '无法跳转到指定幻灯片',
-          variant: 'destructive'
-        });
-      }
-    }
-  };
+
+
 
 
   if (loading) {
@@ -299,7 +275,13 @@ export default function PPTGenerationPage() {
     <div className="flex flex-col md:flex-row max-h-screen w-full">
       <div className="flex-1 w-full md:w-4/5 bg-gray-100 p-6 overflow-hidden">
         <div className={`w-full h-full aspect-w-16 aspect-h-9 rounded-lg    bg-slate-200 `} >
-          <PPTComponent key={pptKey.current} pptContent={pptContent}  ref={pptRef} />
+        <Suspense fallback={<div>Loading presentation...</div>}>
+        <LazyRevealPresentation
+          ref={revealRef}
+          content={pptContent}
+          onSlideChange={(index) => console.log('Current slide:', index)}
+        />
+      </Suspense>
         </div>
       </div>
 
@@ -331,8 +313,8 @@ export default function PPTGenerationPage() {
               <textarea
                 className="w-full h-fit overflow-y-scroll overflow-x-hidden rounded-lg shadow-lg p-2 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400"
                 rows={8}
-                onClick={() => toSlide(index)}
-                onFocus={() => toSlide(index)}
+                onClick={() => jumpToSlide(index)}
+                onFocus={() => jumpToSlide(index)}
                 value={page}
                 onChange={(e) => updatePage(index, e.target.value)}
               />

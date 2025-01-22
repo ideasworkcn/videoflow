@@ -2,6 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
+import Footer from '@/components/Footer'
+
 
 export default function ClientLayoutWrapper({
   children,
@@ -10,7 +12,7 @@ export default function ClientLayoutWrapper({
 }) {
   const pathname = usePathname();
   
-  if (pathname?.includes('/pptedit/show')) {
+  if (pathname?.includes('/pptedit/show')||pathname?.includes('/read')) {
     return (
       <>
         <main className="flex-grow">
@@ -26,6 +28,7 @@ export default function ClientLayoutWrapper({
         <main className="flex-grow">
             {children}
         </main>
+        <Footer />
     </>
   );
 }
