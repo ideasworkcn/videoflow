@@ -173,7 +173,7 @@ export const suggestionItems = createSuggestionItems([
   //       alert("Please enter a correct Twitter Link");
   //     }
   //   },
-  },
+  // },
   
 ]);
 
