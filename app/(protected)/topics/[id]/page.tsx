@@ -41,7 +41,7 @@ export default function TopicDetailPage() {
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [currentCopy, setCurrentCopy] = useState<VmsCopy>({
-    id: crypto.randomUUID(),
+    id: '',
     title: '',
     intro: '',
     topic_id: id as string,
@@ -135,7 +135,7 @@ export default function TopicDetailPage() {
 
   const resetCopyForm = () => {
     setCurrentCopy({
-      id: crypto.randomUUID(),
+      id: '',
       title: '',
       intro: '',
       topic_id: id as string,
