@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model vms_asr {
+  id            String    @id @db.VarChar(36)
+  filekey       String?   @db.VarChar(255)
+  status        String?   @db.VarChar(20)
+  create_time   DateTime? @db.DateTime(6)
+  subtitle_text String?   @db.Text
+  task_id       BigInt?
+  userid        String?   @db.VarChar(36)
+}
+
+model vms_copy {
+  id                  String    @id @db.VarChar(255)
+  cjsj                DateTime? @db.Date
+  content             String?   @db.MediumText
+  finished_script_num Int?
+  intro               String?   @db.MediumText
+  pxh                 Int?
+  script_num          Int?
+  status              String?   @db.VarChar(255)
+  task_pxh            Int?
+  title               String?   @db.VarChar(255)
+  topic_id            String?   @db.VarChar(255)
+  topic_name          String?   @db.VarChar(255)
+  user_id             String?   @db.VarChar(255)
+  rich_content        String?   @db.MediumText
+  copykeywords        String?   @db.VarChar(255)
+  ppt_content         String?   @db.Text
+
+  @@index([topic_id, user_id], map: "copy_index")
+}
+
+model vms_music {
+  id               String    @id @db.VarChar(36)
+  audio_url        String?   @db.VarChar(255)
+  author           String?   @db.VarChar(255)
+  duration         String?   @db.VarChar(255)
+  image_large_url  String?   @db.VarChar(255)
+  image_url        String?   @db.VarChar(255)
+  mood_style       String?   @db.VarChar(255)
+  music_size       String?   @db.VarChar(255)
+  music_status     String?   @db.VarChar(255)
+  music_type       String?   @db.VarChar(255)
+  remark           String?   @db.VarChar(255)
+  score            Float?
+  storage_location String?   @db.VarChar(255)
+  tags             String?   @db.VarChar(255)
+  theme            String?   @db.VarChar(255)
+  title            String?   @db.VarChar(255)
+  video_url        String?   @db.VarChar(255)
+  create_time      DateTime? @db.DateTime(0)
+  update_time      DateTime? @db.DateTime(0)
+}
+
+model vms_orders {
+  id              String    @id @db.VarChar(255)
+  attach          String?   @db.VarChar(255)
+  bz              String?   @db.VarChar(255)
+  czsj            DateTime? @db.DateTime(6)
+  info            String?   @db.VarChar(255)
+  money           Decimal?  @db.Decimal(19, 2)
+  openid          String?   @db.VarChar(255)
+  pay_channel     String?   @db.VarChar(255)
+  payno           String?   @db.VarChar(255)
+  phone           String?   @db.VarChar(255)
+  shipping_status String?   @db.VarChar(255)
+  shorderno       String?   @db.VarChar(255)
+  status          String?   @db.VarChar(255)
+  type            String?   @db.VarChar(255)
+  userid          String?   @db.VarChar(255)
+  username        String?   @db.VarChar(255)
+  ygosorderid     String?   @db.VarChar(255)
+}
+
+model vms_product {
+  id           String    @id @db.VarChar(255)
+  buy_num      Int?
+  czsj         DateTime? @db.DateTime(6)
+  info         String?   @db.VarChar(255)
+  is_published Boolean?  @db.Bit(1)
+  name         String?   @db.VarChar(255)
+  price        Decimal?  @db.Decimal(19, 2)
+  stock_num    Int?
+}
+
+model vms_script {
+  id         String   @id @db.VarChar(255)
+  bz         String?  @db.VarChar(255)
+  caption    String?  @db.Text
+  cch        String?  @db.VarChar(255)
+  content    String?  @db.Text
+  copy_id    String?  @db.VarChar(255)
+  copy_name  String?  @db.VarChar(255)
+  finished   Boolean? @db.Bit(1)
+  location   String?  @db.VarChar(255)
+  plot       String?  @db.VarChar(255)
+  psh        Int?
+  pxh        Int?
+  scene      Int?
+  shot       Int?
+  shot_angle String?  @db.VarChar(255)
+  shot_move  String?  @db.VarChar(255)
+  shot_size  String?  @db.VarChar(255)
+  user_id    String?  @db.VarChar(255)
+
+  @@index([user_id, copy_id], map: "script_index")
+}
+
+model vms_topic {
+  id                String    @id @db.VarChar(255)
+  cjsj              DateTime? @db.DateTime(6)
+  copy_finished_num Int?
+  copy_num          Int?
+  custom            String?   @db.VarChar(255)
+  is_finished       Boolean?  @db.Bit(1)
+  name              String?   @db.VarChar(255)
+  outline           String?   @db.MediumText
+  pxh               Int?
+  status            String?   @db.VarChar(255)
+  target            String?   @db.MediumText
+  user_id           String?   @db.VarChar(255)
+  advantage         String?   @db.Text
+
+  @@index([user_id], map: "userid")
+}
+
+model vms_user {
+  id                           String    @id @db.VarChar(255)
+  ai_count                     Int?
+  code                         String?   @db.VarChar(255)
+  copy_count                   Int?
+  email                        String?   @db.VarChar(255)
+  email_code                   String?   @db.VarChar(255)
+  imgurl                       String?   @db.VarChar(255)
+  info                         String?   @db.VarChar(255)
+  name                         String?   @db.VarChar(255)
+  openid                       String?   @db.VarChar(255)
+  password                     String?   @db.VarChar(255)
+  phone                        String?   @db.VarChar(255)
+  roles                        String?   @db.VarChar(255)
+  script_count                 Int?
+  status                       String?   @db.VarChar(255)
+  topic_count                  Int?
+  voice_count                  Int?
+  zcsj                         DateTime? @db.DateTime(6)
+  ai_count_limit               Int?
+  copy_count_limit             Int?
+  script_count_limit           Int?
+  topic_count_limit            Int?
+  vip_end_time                 DateTime? @db.DateTime(6)
+  vip_type                     String?   @db.VarChar(255)
+  voice_count_limit            Int?
+  subtitle_count               Int?
+  subtitle_count_limit         Int?
+  voicecode                    Int?
+  last_password_change_request DateTime? @db.DateTime(6)
+
+  @@index([email, name], map: "user_index")
+}

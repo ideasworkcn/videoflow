@@ -1,19 +1,22 @@
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
-import  prisma  from '@/lib/prisma'
-import jwt from 'jsonwebtoken'
+import prisma from '@/lib/prisma'
+import { SignJWT } from 'jose'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
-const JWT_EXPIRATION = process.env.JWT_EXPIRATION || '1h'
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'your-secret-key')
+// Convert milliseconds to seconds for JWT expiration
+const JWT_EXPIRATION = process.env.JWT_EXPIRATION ? 
+process.env.JWT_EXPIRATION: 
+  '1h'
 
 export async function POST(request: Request) {
   try {
-    const { email, password, name } = await request.json()
+    const { email, password } = await request.json()
 
     // Validate input
-    if (!email || !password || !name) {
+    if (!email || !password) {
       return NextResponse.json(
-        { error: 'Email, password and name are required' },
+        { error: 'Email, password are required' },
         { status: 400 }
       )
     }
@@ -39,7 +42,6 @@ export async function POST(request: Request) {
         id: crypto.randomUUID(),
         email,
         password: hashedPassword,
-        name,
         zcsj: new Date(),
         status: 'active',
         roles: 'user',
@@ -60,12 +62,17 @@ export async function POST(request: Request) {
       }
     })
 
-    // Generate JWT token
-    const token = jwt.sign(
-      { email: newUser.email },
-      JWT_SECRET,
-      { expiresIn: JWT_EXPIRATION }
-    )
+    // Generate JWT token using jose
+    const token = await new SignJWT({
+      id: newUser.id,
+      email: newUser.email,
+      roles: newUser.roles,
+      vip_type: newUser.vip_type,
+      vip_end_time: newUser.vip_end_time?.toISOString()
+    })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime(JWT_EXPIRATION)
+      .sign(JWT_SECRET)
 
     // Return success response with token and user data (without password)
     const { password: _, ...userWithoutPassword } = newUser

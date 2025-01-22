@@ -1,13 +1,23 @@
+import { getUser } from "@/lib/authUtils";
 import OpenAI from "openai";
 import type { ChatCompletionMessageParam } from "openai/resources/index.mjs";
 import { match } from "ts-pattern";
-
+import { NextResponse } from 'next/server';
 // Create an OpenAI API client (that's edge friendly!)
 
 // IMPORTANT! Set the runtime to edge: https://vercel.com/docs/functions/edge-functions/edge-runtime
 export const runtime = "edge";
 
 export async function POST(req: Request): Promise<Response> {
+  const userid = await getUser(req)
+  if (!userid || userid instanceof NextResponse) {
+    return NextResponse.json(
+      { error: '未授权或登录信息过期，请登录' },
+      { status: 401 }
+    )
+  }
+
+  
   const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
     baseURL: process.env.OPENAI_BASE_URL,

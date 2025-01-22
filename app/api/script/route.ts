@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { VmsScript } from '@/types/Model'
+import { getUser } from '@/lib/authUtils'
 
 export async function GET(request: Request) {
   try {
@@ -32,6 +33,13 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     const body = await request.json()
     const scriptData: VmsScript = body
 
@@ -39,7 +47,8 @@ export async function POST(request: Request) {
       data: {
         ...scriptData,
         id: crypto.randomUUID(), // 生成 UUID
-        finished: scriptData.finished || false
+        finished: scriptData.finished || false,
+        user_id:userid
       }
     })
 
@@ -55,12 +64,40 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     const body = await request.json()
     const scriptData: VmsScript = body
+    // 先查询脚本所属用户
+    const script = await prisma.vms_script.findUnique({
+      where: { id: scriptData.id }
+    })
+    
+    if (!script) {
+      return NextResponse.json(
+        { error: '未找到脚本' },
+        { status: 404 }
+      )
+    }
+    
+    // 检查当前用户是否有权限修改
+    if (script.user_id !== userid) {
+      return NextResponse.json(
+        { error: '无权修改他人脚本' },
+        { status: 403 }
+      )
+    }
+
 
     if (!scriptData.id) {
       return NextResponse.json({ error: 'Script ID is required' }, { status: 400 })
     }
+
 
     const updatedScript = await prisma.vms_script.update({
       where: { id: scriptData.id },

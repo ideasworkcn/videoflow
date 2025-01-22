@@ -30,6 +30,7 @@ export function AISelector({ onOpenChange }: AISelectorProps) {
   const { completion, complete, isLoading } = useCompletion({
     // id: "novel",
     api: "/api/generate",
+
     onResponse: (response) => {
       if (response.status === 429) {
         toast.error("You have reached your request limit for the day.");
@@ -42,7 +43,7 @@ export function AISelector({ onOpenChange }: AISelectorProps) {
   });
 
   const hasCompletion = completion.length > 0;
-  console.log(completion)
+  // console.log(completion)
 
   return (
     <Command className="w-[350px]">

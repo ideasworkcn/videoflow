@@ -1,14 +1,36 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { getUser } from '@/lib/authUtils'
 
 export async function DELETE(
   req: Request,
   { params }: { params: { id: string } }
 ) {
   try {
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '')
-    if (!token) {
-      return new NextResponse('Unauthorized', { status: 401 })
+    const userid = await getUser(req)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
+    const scriptDB = await prisma.vms_script.findUnique({
+      where: { id: params.id }
+    })
+    
+    if (!scriptDB) {
+      return NextResponse.json(
+        { error: '未找到脚本' },
+        { status: 404 }
+      )
+    }
+    
+    // 检查当前用户是否有权限删除
+    if (scriptDB.user_id !== userid) {
+      return NextResponse.json(
+        { error: '无权删除他人脚本' },
+        { status: 403 }
+      )
     }
 
     const script = await prisma.vms_script.delete({

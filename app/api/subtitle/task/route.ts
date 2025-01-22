@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from '@/lib/prisma';
 import moment from "moment";
+import { getUser } from "@/lib/authUtils";
 const COS = require('cos-nodejs-sdk-v5');
 const tencentcloud = require("tencentcloud-sdk-nodejs-asr"); 
 
@@ -30,6 +31,13 @@ const cos = new COS({
 
 // 创建识别任务并上传文件到OSS
 export async function POST(request: Request) {
+  const userid = await getUser(request)
+  if (!userid || userid instanceof NextResponse) {
+    return userid || NextResponse.json(
+      { error: '未授权或登录信息过期，请登录' },
+      { status: 401 }
+    )
+  }
   try {
     const { fileUrl,filekey } = await request.json();
     if (!fileUrl) {

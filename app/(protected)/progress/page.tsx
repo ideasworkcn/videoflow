@@ -32,7 +32,18 @@ export default function ProgressPage() {
         }
       })
       
-      if (!response.ok) throw new Error('Failed to fetch topics')
+      if (!response.ok) {
+        if (response.status === 401) {
+          router.push('/login')
+          toast({
+            title: '登录信息过期',
+            description: '请重新登录',
+            variant: 'destructive'
+          })
+          localStorage.clear()
+          return
+        }
+      }
       
       const data = await response.json()
       setTopics(data)
@@ -40,6 +51,7 @@ export default function ProgressPage() {
         setSelectedTopic(data[0].id)
       } else {
         setSelectedTopic('')
+        setLoading(false)  // 添加这行，当没有项目时停止加载
       }
     } catch (error) {
       console.error('Error fetching topics:', error)

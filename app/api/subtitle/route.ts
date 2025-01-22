@@ -1,10 +1,20 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-
+import { getUser } from '@/lib/authUtils';
 // 获取字幕历史记录
 export async function GET(request: Request) {
   try {
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     const subtitles = await prisma.vms_asr.findMany({
+      where: {
+        userid: userid
+      },
       orderBy: {
         create_time: 'desc',
       },

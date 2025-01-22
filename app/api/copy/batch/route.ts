@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server'
 import { VmsCopy } from '@/types/Model'
 import prisma from '@/lib/prisma'
+import { getUser } from '@/lib/authUtils'
 
 export async function PUT(req: Request) {
   try {
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '')
-    if (!token) {
-      return NextResponse.json({ error: '未授权' }, { status: 401 })
+    const userid = await getUser(req)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
     }
 
     const copies: VmsCopy[] = await req.json()

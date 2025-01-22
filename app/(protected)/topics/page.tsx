@@ -41,7 +41,16 @@ export default function TopicsPage() {
       })
       
       if (!response.ok) {
-        throw new Error('Failed to fetch topics')
+        if (response.status === 401) {
+          router.push('/login')
+          toast({
+            title: '登录信息过期',
+            description: '请重新登录',
+            variant: 'destructive'
+          })
+          localStorage.clear()
+          return
+        }
       }
       
       const data = await response.json()

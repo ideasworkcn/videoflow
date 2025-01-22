@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { VmsCopy } from '@/types/Model'
 import prisma from '@/lib/prisma'
+import { getUser } from '@/lib/authUtils'
 
 // GET all copies for a topic
 export async function GET(
@@ -17,10 +18,18 @@ export async function GET(
         { status: 400 }
       )
     }
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
 
     const topicCopies = await prisma.vms_copy.findMany({
       where: {
-        topic_id: topicId
+        topic_id: topicId,
+        user_id:userid
       },
       select: {
         id: true,
@@ -49,7 +58,15 @@ export async function GET(
 // POST create new copy
 export async function POST(request: Request) {
   try {
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     const body = await request.json()
+
     
     // Validate required fields
     if (!body.topic_id) {
@@ -90,6 +107,7 @@ export async function POST(request: Request) {
         script_num: 0,
         finished_script_num: 0,
         cjsj: new Date(),
+        user_id:userid,
         pxh: newPxh
       }
     })
@@ -106,7 +124,33 @@ export async function POST(request: Request) {
 // PUT update copy
 export async function PUT(request: Request) {
   try {
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     const body = await request.json()
+    // 先查询文案所属用户
+    const copy = await prisma.vms_copy.findUnique({
+      where: { id: body.id }
+    })
+    
+    if (!copy) {
+      return NextResponse.json(
+        { error: '未找到文案' },
+        { status: 404 }
+      )
+    }
+    
+    // 检查当前用户是否有权限修改
+    if (copy.user_id !== userid) {
+      return NextResponse.json(
+        { error: '无权修改他人文案' },
+        { status: 403 }
+      )
+    }
     
     // Validate required fields
     if (!body.id) {

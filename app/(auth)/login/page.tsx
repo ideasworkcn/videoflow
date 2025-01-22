@@ -43,7 +43,8 @@ export default function LoginPage() {
         localStorage.setItem('email', data.email)
         localStorage.setItem('name', data.name)
         
-        router.push('/dashboard')
+        window.location.href = '/topics'
+
       } catch (storageError) {
         console.error('本地存储失败:', storageError)
         throw new Error('无法保存登录信息，请检查浏览器设置')

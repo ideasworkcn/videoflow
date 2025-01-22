@@ -27,21 +27,21 @@ const items = [
     description: "创新的AI辅助工具，助力你打造独特的视频内容！",
     icon: Bot
   },
-  // {
-  //   name: "题词器",
-  //   description: "精心设计的提词器，多端适配，镜像题词可搭配相机录制，提升效率",
-  //   icon: Monitor
-  // },
+  {
+    name: "题词器",
+    description: "精心设计的提词器，多端适配，镜像题词可搭配相机录制，提升效率",
+    icon: Monitor
+  },
   // {
   //   name: "语音合成",
   //   description: "多种语音风格选择，快速生成高质量配音，提升视频制作效率",
   //   icon: Monitor
   // },
-  {
-    name: "字幕生成",
-    description: "自动识别语音生成字幕，支持多语言翻译和样式自定义",
-    icon: FileText
-  },
+  // {
+  //   name: "字幕生成",
+  //   description: "自动识别语音生成字幕，支持多语言翻译和样式自定义",
+  //   icon: FileText
+  // },
   {
     name: "封面制作",
     description: "丰富的封面模板和设计工具，快速制作吸引眼球的视频封面",

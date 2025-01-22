@@ -10,10 +10,11 @@ export default function RegisterPage() {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    name: ''
+    // name: ''
   })
   const [error, setError] = useState('')
   const router = useRouter()
+  
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -58,7 +59,7 @@ export default function RegisterPage() {
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
           />
         </div>
-        <div>
+        {/* <div>
           <Label htmlFor="name">姓名</Label>
           <Input
             id="name"
@@ -66,7 +67,7 @@ export default function RegisterPage() {
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           />
-        </div>
+        </div> */}
         <Button type="submit" className="w-full">
           注册
         </Button>

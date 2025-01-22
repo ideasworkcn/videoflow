@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { AiScript } from '@/types/Model'
 import prisma from '@/lib/prisma'
 import { OpenAI } from "openai";
+import { getUser } from '@/lib/authUtils';
 
 const openai = new OpenAI({
     baseURL: 'https://api.deepseek.com',
@@ -10,6 +11,13 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
+    const userid = await getUser(req)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     const { searchParams } = new URL(req.url)
     const copy_id = searchParams.get('copy_id')
     

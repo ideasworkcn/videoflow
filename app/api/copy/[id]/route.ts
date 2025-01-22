@@ -1,13 +1,40 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-
+import { getUser } from '@/lib/authUtils'
+getUser
 // DELETE delete a copy
 export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
   try {
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     const { id } = params
+    // 先查询文案所属用户
+    const copy = await prisma.vms_copy.findUnique({
+      where: { id }
+    })
+    
+    if (!copy) {
+      return NextResponse.json(
+        { error: '未找到文案' },
+        { status: 404 }
+      )
+    }
+    
+    // 检查当前用户是否有权限删除
+    if (copy.user_id !== userid) {
+      return NextResponse.json(
+        { error: '无权删除他人文案' },
+        { status: 403 }
+      )
+    }
     
     // First delete all scripts associated with this copy
     await prisma.vms_script.deleteMany({

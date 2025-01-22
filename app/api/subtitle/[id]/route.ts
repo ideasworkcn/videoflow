@@ -1,11 +1,18 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-
+import { getUser } from '@/lib/authUtils';
 // 更新字幕
 export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  const userid = await getUser(request)
+  if (!userid || userid instanceof NextResponse) {
+    return userid || NextResponse.json(
+      { error: '未授权或登录信息过期，请登录' },
+      { status: 401 }
+    )
+  }
   try {
     const { id } = params;
     const body = await request.json();
@@ -14,7 +21,8 @@ export async function PUT(
     const updatedSubtitle = await prisma.vms_asr.update({
       where: { id },
       data: {
-        subtitle_text: body.subtitle_text
+        subtitle_text: body.subtitle_text,
+        
       }
     });
 

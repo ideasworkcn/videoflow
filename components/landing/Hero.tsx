@@ -18,10 +18,10 @@ export default function Hero() {
                 提升<span className="text-red-500 font-bold">企业培训视频</span>、<span className="text-red-500 font-bold">短视频内容营销</span>、<span className="text-red-500 font-bold">在线课程制作</span>的全流程创作效率！
               </p>
               <p className="mt-6 text-xl text-gray-500">
-                功能：项目文案、制作进度、AI文案创作、脚本管理、PPT生成
+                功能：项目文案、制作进度、文案创作、脚本管理
               </p>
               <p className="mt-1 text-xl text-gray-500">
-                工具：提词器、封面制作、配乐库、字幕生成
+                工具：提词器、封面制作、音乐库、PPT制作
               </p>
             </div>
             <div className="mt-6">

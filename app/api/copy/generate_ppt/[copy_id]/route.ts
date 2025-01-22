@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import prisma from '@/lib/prisma';
+import { getUser } from '@/lib/authUtils';
 
 const openai = new OpenAI({
     baseURL: 'https://api.deepseek.com',
@@ -11,6 +12,13 @@ export async function GET(
   { params }: { params: { copy_id: string } }
 ) {
   try {
+    const userid = await getUser(request)
+    if (!userid || userid instanceof NextResponse) {
+      return userid || NextResponse.json(
+        { error: '未授权或登录信息过期，请登录' },
+        { status: 401 }
+      )
+    }
     // 从路径参数中获取copy_id
     const { copy_id } = params;
     
@@ -42,13 +50,14 @@ export async function GET(
     2. 将内容分解为逻辑清晰的部分，每个部分聚焦一个核心观点
     3. 提炼关键信息、数据点和结论
     4. 每个幻灯片包含：
-       - 一个明确的主题标题（使用##标记）
-       - ## 标题下包含 ### 时，只显示## 与 ### 列表，每个### 内容在下一页显示
+       - 一个明确的主题标题
        - 3-5个简洁的关键点
        - 必要时使用项目符号
+       - 使用Markdown格式
     5. 保持内容简洁，避免长篇大论
-    6. 使用Markdown格式，幻灯片之间用---分隔
+    6. 幻灯片之间用---分隔
     7. 确保内容连贯，符合商业演示标准
+    8. 只返回ppt内容
 
     文案内容：
     ${copy.rich_content}`;

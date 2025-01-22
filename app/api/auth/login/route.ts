@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import prisma from '@/lib/prisma'
-import jwt from 'jsonwebtoken'
+import { SignJWT } from 'jose'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
+const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'your-secret-key')
 const JWT_EXPIRATION = process.env.JWT_EXPIRATION || '1h'
 
 export async function POST(request: Request) {
@@ -43,20 +43,18 @@ export async function POST(request: Request) {
       )
     }
 
-    // Check if user is active
-    // if (user.status !== 'active') {
-    //   return NextResponse.json(
-    //     { error: 'Account is not active' },
-    //     { status: 403 }
-    //   )
-    // }
-
-    // Generate JWT token
-    const token = jwt.sign(
-      { email: user.email },
-      JWT_SECRET,
-      { expiresIn: JWT_EXPIRATION }
-    )
+    // Generate JWT token using jose
+    const token = await new SignJWT({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      roles: user.roles,
+      vip_type: user.vip_type,
+      vip_end_time: user.vip_end_time?.toISOString()
+    })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime(JWT_EXPIRATION)
+      .sign(JWT_SECRET)
 
     // Return success response with token and user data (without password)
     const { password: _, ...userWithoutPassword } = user

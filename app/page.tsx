@@ -15,8 +15,8 @@ export default function Home() {
         <Hero/>
         <Features/>
         <SocialProof/>
-        <Pricing/>
-        <FAQ/>
+        {/* <Pricing/> */}
+        {/* <FAQ/> */}
         <CTA/>
       </main>
     </div>
