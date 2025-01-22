@@ -77,6 +77,29 @@ VideoFlow 是一款专注于提升企业视频制作效率的全流程管理平�
    npm run build
    npm start
    ```
+6. 使用 pm2 运行
+   ```bash
+   # 全局安装 pm2
+   npm install -g pm2
+
+   # 使用 pm2 启动应用
+   pm2 start npm --name "videoflow" -- start
+
+   # 查看运行状态
+   pm2 status
+
+   # 查看日志
+   pm2 logs
+
+   # 停止应用
+   pm2 stop videoflow
+
+   # 重启应用
+   pm2 restart videoflow
+
+   # 删除应用
+   pm2 delete videoflow
+   ```
 
 ## 当前状态
 平台目前处于开放内测阶段，欢迎体验并提供宝贵意见！
