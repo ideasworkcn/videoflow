@@ -73,6 +73,14 @@ export async function POST(request: Request): Promise<Response> {
         subtitle_text: '',
       },
     });
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        subtitle_count: {
+          increment: 1
+        }
+      }
+    })
 
     // 将BigInt转换为字符串以避免序列化问题
     const serializedSubtitle = {

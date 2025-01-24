@@ -55,6 +55,14 @@ export async function POST(request: Request): Promise<Response> {
     if (userid instanceof NextResponse) {
       return userid
     }
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        topic_count: {
+          increment: 1
+        }
+      }
+    })
     
     const body = await request.json()
     const newTopic = await prisma.vms_topic.create({

@@ -57,6 +57,37 @@ export async function DELETE(
         }
       }
     })
+    // 获取话题对应的文案和脚本数量
+    const copyCount = await prisma.vms_copy.count({
+      where: { topic_id: id }
+    })
+    
+    const scriptCount = await prisma.vms_script.count({
+      where: {
+        copy_id: {
+          in: (await prisma.vms_copy.findMany({
+            where: { topic_id: id },
+            select: { id: true }
+          })).map(copy => copy.id)
+        }
+      }
+    })
+
+    // 更新用户统计信息
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        topic_count: {
+          decrement: 1
+        },
+        copy_count: {
+          decrement: copyCount
+        },
+        script_count: {
+          decrement: scriptCount
+        }
+      }
+    })
     return new Response(
       JSON.stringify({ message: '话题删除成功' }),
       { status: 200 }

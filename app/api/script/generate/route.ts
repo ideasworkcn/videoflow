@@ -38,6 +38,15 @@ export async function POST(req: Request): Promise<NextResponse> {
       }
     })
 
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        ai_count: {
+          increment: 1
+        }
+      }
+    });
+
     if (!copy || !copy.rich_content) {
       return NextResponse.json({ error: 'Copy not found' }, { status: 404 })
     }

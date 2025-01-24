@@ -35,6 +35,14 @@ export async function DELETE(
         { status: 403 }
       )
     }
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        script_count: {
+          decrement: 1
+        }
+      }
+    })
 
     const script = await prisma.vms_script.delete({
       where: {

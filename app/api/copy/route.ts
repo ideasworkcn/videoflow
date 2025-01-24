@@ -72,6 +72,14 @@ export async function POST(request: Request): Promise<Response> {
         { status: 401 }
       )
     }
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        copy_count: {
+          increment: 1
+        }
+      }
+    })
     const body = await request.json()
 
     // Validate required fields
@@ -118,29 +126,29 @@ export async function POST(request: Request): Promise<Response> {
       }
     })
 
-        // 统计话题下所有文案数量和已完成文案数量
-        const [totalCount, finishedCount] = await Promise.all([
-          prisma.vms_copy.count({
-            where: { 
-              topic_id: body.topic_id || undefined
-            }
-          }),
-          prisma.vms_copy.count({
-            where: { 
-              topic_id: body.topic_id || undefined,
-              status: '已完成'
-            }
-          })
-        ])
-    
-        // 更新话题的文案统计信息
-        await prisma.vms_topic.update({
-          where: { id: body.topic_id || undefined },
-          data: {
-            copy_num: totalCount,
-            copy_finished_num: finishedCount
-          }
-        })
+    // 统计话题下所有文案数量和已完成文案数量
+    const [totalCount, finishedCount] = await Promise.all([
+      prisma.vms_copy.count({
+        where: { 
+          topic_id: body.topic_id || undefined
+        }
+      }),
+      prisma.vms_copy.count({
+        where: { 
+          topic_id: body.topic_id || undefined,
+          status: '已完成'
+        }
+      })
+    ])
+
+    // 更新话题的文案统计信息
+    await prisma.vms_topic.update({
+      where: { id: body.topic_id || undefined },
+      data: {
+        copy_num: totalCount,
+        copy_finished_num: finishedCount
+      }
+    })
     
     return NextResponse.json(newCopy, { status: 201 })
   } catch (error) {

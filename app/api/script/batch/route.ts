@@ -79,6 +79,14 @@ export async function POST(req: Request): Promise<Response> {
         }
       })
     })
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        script_count: {
+          increment: scripts.length
+        }
+      }
+    })
 
     await Promise.all(createPromises)
 

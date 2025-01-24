@@ -18,6 +18,14 @@ export async function DELETE(
     if (userid instanceof NextResponse) {
       return userid
     }
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        copy_count: {
+          decrement: 1
+        }
+      }
+    })
     const { id } = params
     // 先查询文案所属用户
     const copy = await prisma.vms_copy.findUnique({

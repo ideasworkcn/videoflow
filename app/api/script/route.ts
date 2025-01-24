@@ -47,7 +47,7 @@ export async function POST(request: Request): Promise<Response> {
     await prisma.vms_user.update({
       where: { id: userid },
       data: {
-        subtitle_count: {
+        script_count: {
           increment: 1
         }
       }
