@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'react'
 import { VmsTopic } from '@/types/Model'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
+import { Badge } from '@/components/ui/badge'
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip'
+import Link from 'next/link'
+
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -184,102 +187,146 @@ export default function TopicsPage() {
   }
 
   return (
-    <div className="container mx-auto py-10">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">Topics</h1>
-        <Button onClick={() => setShowForm(true)}>Add Topic</Button>
-      </div>
+    <TooltipProvider>
+      <div className="container mx-auto py-10">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-2xl font-bold">Topics</h1>
+          <Button onClick={() => setShowForm(true)}>Add Topic</Button>
+        </div>
 
-      <Dialog open={showForm} onOpenChange={(open: boolean) => {
-        if (!open) {
-          setShowForm(false)
-          setEditTopic(null)
-        }
-      }}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>{editTopic ? '编辑话题' : '新建话题'}</DialogTitle>
-          </DialogHeader>
-          <TopicForm 
-            onCancel={() => {
-              setShowForm(false)
-              setEditTopic(null)
-            }}
-            onSubmit={handleSubmit}
-            topic={editTopic}
-          />
-        </DialogContent>
-      </Dialog>
+        <Dialog open={showForm} onOpenChange={(open: boolean) => {
+          if (!open) {
+            setShowForm(false)
+            setEditTopic(null)
+          }
+        }}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>{editTopic ? '编辑话题' : '新建话题'}</DialogTitle>
+            </DialogHeader>
+            <TopicForm 
+              onCancel={() => {
+                setShowForm(false)
+                setEditTopic(null)
+              }}
+              onSubmit={handleSubmit}
+              topic={editTopic}
+            />
+          </DialogContent>
+        </Dialog>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-2/10">Name</TableHead>
-            <TableHead className="w-3/10">Target</TableHead>
-            <TableHead className="w-1/10">Status</TableHead>
-            <TableHead className="w-1/10">Created At</TableHead>
-            <TableHead className="w-1/10">Progress</TableHead>
-            <TableHead className="w-2/10">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {topics?.map((topic) => {
             const createdDate = topic.cjsj ? moment(topic.cjsj).format('YYYY-MM-DD') : 'N/A'
             const copyProgress = `${topic.copy_finished_num}/${topic.copy_num}`
             
             return (
-              <TableRow key={topic.id}>
-                <TableCell>
-                  <Button 
-                    variant="link" 
-                    className="p-0 text-left"
-                    onClick={() => window.open(`/topics/${topic.id}`, '_blank')}
-                  >
-                    {topic.name || 'N/A'}
-                  </Button>
-                </TableCell>
-                <TableCell>
-                  {topic.target ? 
-                    topic.target.length > 50 ? 
-                      `${topic.target.substring(0, 50)}...` : 
-                      topic.target : 
-                    'N/A'}
-                </TableCell>
-                <TableCell>{topic.status }</TableCell>
-                <TableCell>{createdDate}</TableCell>
-                <TableCell>{copyProgress}</TableCell>
-                <TableCell>
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="ghost" 
-                      size="icon"
-                      onClick={() => handleEdit(topic)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="icon"
-                      onClick={() => {
-                        if (window.confirm('确定要删除这个话题吗？')) {
-                          if (topic.id) {
-                            handleDelete(topic.id)
-                          } else {
-                            console.error('Cannot delete topic without ID')
-                          }
-                        }
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+              <Card key={topic.id} className="hover:shadow-lg transition-shadow">
+                <CardHeader className="pb-2">
+                  <div className="flex justify-between items-start">
+                    <CardTitle className="text-lg">
+                      <Button 
+                        variant="link" 
+                        className="p-0 text-left font-semibold text-lg h-auto"
+                        onClick={() => window.open(`/topics/${topic.id}`, '_blank')}
+                      >
+                        {topic.name || 'N/A'}
+                      </Button>
+                    </CardTitle>
+                    <div className="flex gap-1">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => handleEdit(topic)}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>编辑</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={async () => {
+                              const confirmWarning = window.confirm(
+                                `警告：这将永久删除项目 "${topic.name}" 及其所有文案和脚本！\n` +
+                                '此操作不可撤销，确定要继续吗？'
+                              )
+                              
+                              if (!confirmWarning) {
+                                toast({
+                                  title: '删除取消',
+                                  description: '用户取消删除操作',
+                                  variant: 'destructive'
+                                })
+                                return
+                              }
+
+                              const projectName = window.prompt(`请输入项目名称 "${topic.name}" 以确认删除`)
+                              if (projectName !== topic.name) {
+                                toast({
+                                  title: '删除取消',
+                                  description: '项目名称不匹配',
+                                  variant: 'destructive'
+                                })
+                                return
+                              }
+
+                              if (topic.id) {
+                                await handleDelete(topic.id)
+                              } else {
+                                console.error('Cannot delete topic without ID')
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>删除</TooltipContent>
+                      </Tooltip>
+                    </div>
                   </div>
-                </TableCell>
-              </TableRow>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">目标:</span>
+                    <span className="text-muted-foreground">
+                      {topic.target ? 
+                        topic.target.length > 50 ? 
+                          `${topic.target.substring(0, 50)}...` : 
+                          topic.target : 
+                        'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">状态:</span>
+                    <Badge variant="outline">{topic.status}</Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">创建时间:</span>
+                    <span className="text-muted-foreground">{createdDate}</span>
+                  </div>
+                  <Link href={`/progress?topicid=${topic.id}`} className="flex items-center gap-2 hover:underline">
+                    <span className="font-medium">进度:</span>
+                    <Progress 
+                      value={((topic.copy_finished_num || 0) / (topic.copy_num || 1)) * 100} 
+                      className="h-2 w-24"
+                    />
+                    <span className="text-muted-foreground text-sm">{copyProgress}</span>
+                  </Link>
+                </CardContent>
+              </Card>
             )
           })}
-        </TableBody>
-      </Table>
-    </div>
+        </div>
+      </div>
+    </TooltipProvider>
   )
 }
 
@@ -298,7 +345,8 @@ const TopicForm = ({ topic, onCancel, onSubmit }: TopicFormProps) => {
     status: topic?.status || '',
     copy_num: topic?.copy_num || 0,
     copy_finished_num: topic?.copy_finished_num || 0,
-    cjsj: topic?.cjsj ? moment(topic.cjsj).toDate() : new Date()
+    cjsj: topic?.cjsj ? moment(topic.cjsj).toDate() : new Date(),
+    user_id:topic?.user_id
   })
 
 // Update the handleChange type to handle both input and select elements

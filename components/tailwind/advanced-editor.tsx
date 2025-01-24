@@ -13,7 +13,7 @@ import {
   EditorRoot,
   type JSONContent,
 } from "novel";
-import { ImageResizer, handleCommandNavigation } from "novel/extensions";
+import { ImageResizer, handleCommandNavigation,MarkdownExtension } from "novel/extensions";
 import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { defaultExtensions } from "./extensions";
@@ -30,11 +30,17 @@ import { TextButtons } from "./selectors/text-buttons";
 import { slashCommand, suggestionItems } from "./slash-command";
 import { VmsCopy } from "@/types/Model";
 import { useRouter } from 'next/navigation'
+import { AudioSelector } from "./selectors/audio-selector";
 
 
 const hljs = require('highlight.js');
-
-const extensions = [...defaultExtensions, slashCommand];
+const markdownExtension = MarkdownExtension.configure({
+  // 配置选项
+  html: true, // 是否允许 HTML
+  linkify: true, // 自动将 URL 转换为链接
+  breaks: true, // 将换行符转换为 <br>
+});
+const extensions = [...defaultExtensions, slashCommand,markdownExtension];
 
 interface TailwindAdvancedEditorProps {
   copy?: VmsCopy; // You might want to specify a more specific type here
@@ -44,13 +50,14 @@ interface TailwindAdvancedEditorProps {
 const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps) => {
   const [initialContent, setInitialContent] = useState<null | JSONContent>(null);
   const [saveStatus, setSaveStatus] = useState("unSaved");
-  const [charsCount, setCharsCount] = useState();
+  const [charsCount, setCharsCount] = useState<number>(0);
   const router = useRouter();
 
   const [openNode, setOpenNode] = useState(false);
   const [openColor, setOpenColor] = useState(false);
   const [openLink, setOpenLink] = useState(false);
   const [openAI, setOpenAI] = useState(false);
+  const [openAudio,setOpenAudio] = useState(false);
 
   //Apply Codeblock Highlighting on the HTML from editor.getHTML()
   const highlightCodeblocks = (content: string) => {
@@ -68,11 +75,16 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
 
   const debouncedUpdates = useDebouncedCallback(async (editor: EditorInstance) => {
     const json = editor.getJSON();
-    setCharsCount(editor.storage.characterCount.words());
+    const textContent = editor.getText(); // 获取纯文本内容
+    const chineseCharCount = (textContent.match(/[\u4e00-\u9fa5]/g) || []).length; // 统计中文字符
+    const wordCount = textContent.split(/\s+/).filter(Boolean).length; // 统计英文单词
+    const totalCount = chineseCharCount + wordCount; // 综合统计
+    
+    setCharsCount(totalCount);
     window.localStorage.setItem("html-content", highlightCodeblocks(editor.getHTML()));
     window.localStorage.setItem("novel-content", JSON.stringify(json));
     window.localStorage.setItem("markdown", editor.storage.markdown.getMarkdown());
-    // setSaveStatus("Saved");
+    setSaveStatus("unSaved");
   }, 500);
 
   // useEffect(() => {
@@ -234,7 +246,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
           }}
           onUpdate={({ editor }) => {
             debouncedUpdates(editor);
-            setSaveStatus("Unsaved");
+            // setSaveStatus("Unsaved");
           }}
           slotAfter={<ImageResizer />}
         >
@@ -272,6 +284,8 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
             <TextButtons />
             <Separator orientation="vertical" />
             <ColorSelector open={openColor} onOpenChange={setOpenColor} />
+            <Separator orientation="vertical" />
+            <AudioSelector open={openAudio} onOpenChange={setOpenAudio} />
           </GenerativeMenuSwitch>
         </EditorContent>
       </EditorRoot>

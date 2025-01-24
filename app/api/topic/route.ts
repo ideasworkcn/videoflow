@@ -93,6 +93,8 @@ export async function PUT(request: Request): Promise<Response> {
     }
 
     const body = await request.json()
+    console.log(userid)
+    console.log(body.user_id)
     
     if (body.user_id !== userid) {
       return new Response(JSON.stringify({ error: '无权修改他人话题' }), {

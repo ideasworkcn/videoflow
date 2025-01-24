@@ -46,6 +46,13 @@ export async function POST(req: Request): Promise<NextResponse> {
     const richContent = copy.rich_content
 
     const systemPrompt = `你是一个专业的顶级Youtuber，能够创建有吸引力的视频。请根据提供的内容生成至少20个视频脚本。
+
+   - 脚本结构：Hook（0-3s）+ Value（4-12s）+CTA（13-15s）
+   - 钩子密度：每3秒一个悬念点（视觉/台词/音效）
+   - 前3秒含矛盾词（但是/竟然/没想到）
+   - 每句≤12字，每秒≤2.5个信息点
+   - 结尾双CTA：主行动（订阅）+备选（点赞）
+
     每个脚本应包含以下信息：
     - caption: 口语化的分镜对白
     - content: 分镜描述（不超过30字）
@@ -62,10 +69,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     "scripts": 
             [
                 {
-                    "caption": "苹果新出的Mac M4 使用体验",
-                    "content": "镜头从手机屏幕缓缓拉出，展示智能家居场景...",
-                    "location": "家居",
-                    "plot": "用户远程控制家电",
+                    "caption": "这手机充电速度竟然比咖啡机还快?!", // 含矛盾词
+                    "content": "华为VS苹果并行充电对比实验...",
+                    "location": "实验室",
+                    "plot": "工程师测试设备",// 人物+动词
                     "shot_angle": "俯拍",
                     "shot_move": "跟随",
                     "shot_size": "中景"
@@ -74,7 +81,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     }
     `;
 
-    const userPrompt = `请根据以下内容生成视频营销脚本：\n\n${richContent}`;
+    const userPrompt = `请根据以下内容生成脚本：\n\n${richContent}`;
     const completion = await openai.chat.completions.create({
       messages: [
         { role: "system", content: systemPrompt },

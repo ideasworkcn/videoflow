@@ -10,11 +10,27 @@ export async function POST(req: Request) {
 
   const completion = await openai.chat.completions.create({
     messages: [
-      { role: "system", content: "You are a helpful assistant." },
+      { role: "system", content: "你是顶级Youtuber，根据已有的内容完成视频文案" },
       { role: "user", content: prompt }
     ],
     model: "deepseek-chat",
+    stream: true,  // 启用流式响应
   });
 
-  return new Response(completion.choices[0].message.content);
+  // 创建可读流
+  const stream = new ReadableStream({
+    async start(controller) {
+      for await (const chunk of completion) {
+        const content = chunk.choices[0]?.delta?.content || '';
+        controller.enqueue(new TextEncoder().encode(content));
+      }
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      'Content-Type': 'text/plain',
+    },
+  });
 }

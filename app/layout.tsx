@@ -5,9 +5,10 @@ import { Toaster } from "@/components/ui/toaster"
 import ClientLayoutWrapper from '@/components/ClientLayoutWrapper'
 
 export const metadata: Metadata = {
-  title: "VidFlow",
-  description: "VidFlow is a modern video streaming platform built with Next.js, offering seamless video playback and content discovery.",
+  title: "VideoFlow",
+  description: "VideoFlow is a modern video streaming platform built with Next.js, offering seamless video playback and content discovery.",
 };
+
 
 export default function RootLayout({
   children,

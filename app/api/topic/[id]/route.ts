@@ -41,6 +41,22 @@ export async function DELETE(
     await prisma.vms_topic.delete({
       where: { id }
     })
+    // 删除话题对应的所有文案
+    await prisma.vms_copy.deleteMany({
+      where: { topic_id: id }
+    })
+
+    // 删除话题对应的所有脚本
+    await prisma.vms_script.deleteMany({
+      where: {
+        copy_id: {
+          in: (await prisma.vms_copy.findMany({
+            where: { topic_id: id },
+            select: { id: true }
+          })).map(copy => copy.id)
+        }
+      }
+    })
     return new Response(
       JSON.stringify({ message: '话题删除成功' }),
       { status: 200 }

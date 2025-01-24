@@ -50,7 +50,10 @@ const RevealPresentation = forwardRef<RevealPresentationHandle, RevealPresentati
         controlsBackArrows: 'faded',
         progress: true,
         fullscreen: true,
-        embedded: true
+        embedded: true,
+        transition: 'slide', // Slide transition style
+        transitionSpeed: 'default', // Transition speed (fast/slow/default)
+        backgroundTransition: 'fade', // Background transition
       });
 
       revealInstance.current.initialize();
@@ -117,7 +120,7 @@ const RevealPresentation = forwardRef<RevealPresentationHandle, RevealPresentati
 
     // Render presentation container
     return (
-      <div className="reveal reveal-edit w-full" ref={revealRef}>
+      <div className="reveal reveal-edit  [font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans SC','Microsoft YaHei',sans-serif] w-full " ref={revealRef}>
         <div className="slides">
           <section
             data-markdown=""
@@ -126,9 +129,8 @@ const RevealPresentation = forwardRef<RevealPresentationHandle, RevealPresentati
           >
             <textarea 
               data-template
-              
+              defaultValue={content}
             >
-              {content}
               </textarea>
           </section>
         </div>

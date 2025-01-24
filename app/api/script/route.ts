@@ -44,6 +44,14 @@ export async function POST(request: Request): Promise<Response> {
     if (userid instanceof NextResponse) {
       return userid
     }
+    await prisma.vms_user.update({
+      where: { id: userid },
+      data: {
+        subtitle_count: {
+          increment: 1
+        }
+      }
+    })
     const body = await request.json()
     const scriptData: VmsScript = body
 

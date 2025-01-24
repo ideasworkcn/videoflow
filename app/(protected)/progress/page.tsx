@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { VmsTopic, VmsCopy } from '@/types/Model'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -20,7 +20,7 @@ export default function ProgressPage() {
   const [copies, setCopies] = useState<VmsCopy[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
-
+  const searchParams = useSearchParams()
 
   const fetchTopics = async () => {
     try {
@@ -47,11 +47,24 @@ export default function ProgressPage() {
       
       const data = await response.json()
       setTopics(data)
+
+      // Check if there's a topicid in URL params
+      const topicId = searchParams.get('topicid')
+      if (topicId) {
+        // Validate if the topic exists
+        const topicExists = data.some((t: VmsTopic) => t.id === topicId)
+        if (topicExists) {
+          setSelectedTopic(topicId)
+          return
+        }
+      }
+
+      // Default to first topic if no topicid in params
       if (data.length > 0) {
         setSelectedTopic(data[0].id)
       } else {
         setSelectedTopic('')
-        setLoading(false)  // 添加这行，当没有项目时停止加载
+        setLoading(false)
       }
     } catch (error) {
       console.error('Error fetching topics:', error)

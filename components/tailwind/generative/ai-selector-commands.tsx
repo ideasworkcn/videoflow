@@ -6,23 +6,23 @@ import { CommandGroup, CommandItem, CommandSeparator } from "../ui/command";
 const options = [
   {
     value: "improve",
-    label: "Improve writing",
+    label: "文稿润色",
     icon: RefreshCcwDot,
   },
 
   {
     value: "fix",
-    label: "Fix grammar",
+    label: "语法检查",
     icon: CheckCheck,
   },
   {
     value: "shorter",
-    label: "Make shorter",
+    label: "文稿缩写",
     icon: ArrowDownWideNarrow,
   },
   {
     value: "longer",
-    label: "Make longer",
+    label: "文稿扩写",
     icon: WrapText,
   },
 ];
@@ -53,24 +53,25 @@ const AISelectorCommands = ({ onSelect }: AISelectorCommandsProps) => {
             {option.label}
           </CommandItem>
         ))}
+        
       </CommandGroup>
       <CommandSeparator />
-      <CommandGroup heading="Use AI to do more">
+      {/* <CommandGroup heading="Use AI to do more">
         <CommandItem
           onSelect={() => {
             if (!editor) return;
             const pos = editor.state.selection.from;
 
             const text = getPrevText(editor, pos);
-            onSelect(text, "continue");
+            onSelect(text, "generate");
           }}
-          value="continue"
+          value="generate"
           className="gap-2 px-4"
         >
           <StepForward className="h-4 w-4 text-purple-500" />
-          Continue writing
+           生成文案(todo)
         </CommandItem>
-      </CommandGroup>
+      </CommandGroup> */}
     </>
   );
 };
