@@ -135,19 +135,31 @@ export const AudioSelector = ({ open, onOpenChange }: AudioSelectorProps) => {
 
       const { success, data } = await response.json();
       if (success && data) {
-        // Create audio element and play
-        const audio = new Audio(`data:audio/mp3;base64,${data}`);
-        audio.play();
+          // Create audio element and play
+          const audio = new Audio(`data:audio/mp3;base64,${data}`);
+          audio.play();
 
-        // Create download link with timestamp and additional info
-        const now = new Date();
-        const timestamp = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}`;
-        const link = document.createElement('a');
-        link.href = `data:audio/mp3;base64,${data}`;
-        link.download = `${timestamp}_${voice.name}_${voice.speed}x_audio.mp3`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+          // Convert base64 to ArrayBuffer
+          const binaryString = atob(data);
+          const len = binaryString.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+
+          // Create Blob with proper MIME type
+          const blob = new Blob([bytes], { type: 'audio/mpeg' });
+
+          // Create download link with timestamp and additional info
+          const now = new Date();
+          const timestamp = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}`;
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = `${timestamp}_${voice.name}_${voice.speed}x_audio.mp4`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(link.href);
       }
     } catch (error) {
       console.error('Error generating audio:', error);

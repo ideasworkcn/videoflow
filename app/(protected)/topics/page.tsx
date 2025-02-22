@@ -12,7 +12,13 @@ import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip'
 import Link from 'next/link'
-
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -130,8 +136,11 @@ export default function TopicsPage() {
       const token = localStorage.getItem('token')
       const method = topic.id ? 'PUT' : 'POST'
       const url = topic.id ? `/api/topic` : '/api/topic'
-      console.log(FormData)
-      
+ 
+    // 双重检查确保 status 不为空
+    if (!topic.status || topic.status.trim() === '') {
+      topic.status = 'To Do'
+    }
       const response = await fetch(url, {
         method,
         headers: {
@@ -342,19 +351,25 @@ const TopicForm = ({ topic, onCancel, onSubmit }: TopicFormProps) => {
     id: topic?.id || '',
     name: topic?.name || '',
     target: topic?.target || '',
-    status: topic?.status || '',
+    status: topic?.status || 'To Do',
     copy_num: topic?.copy_num || 0,
     copy_finished_num: topic?.copy_finished_num || 0,
     cjsj: topic?.cjsj ? moment(topic.cjsj).toDate() : new Date(),
     user_id:topic?.user_id
   })
 
-// Update the handleChange type to handle both input and select elements
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type } = e.target
     setFormData(prev => ({
       ...prev,
       [name]: type === 'number' ? Number(value) : value
+    }))
+  }
+
+  const handleStatusChange = (value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      status: value
     }))
   }
 
@@ -391,18 +406,19 @@ const TopicForm = ({ topic, onCancel, onSubmit }: TopicFormProps) => {
       </div>
       <div>
         <label htmlFor="status" className="block mb-2">状态</label>
-        <select
-          id="status"
-          name="status"
-          value={formData.status}
-          onChange={handleChange}
-          className="w-full p-2 border rounded"
-          required
+        <Select 
+          value={formData.status} 
+          onValueChange={handleStatusChange}
         >
-          <option value="To Do">To Do</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Done">Done</option>
-        </select>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="To Do" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="To Do">To Do</SelectItem>
+            <SelectItem value="In Progress">In Progress</SelectItem>
+            <SelectItem value="Done">Done</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <div className="flex justify-end gap-2">
         <Button

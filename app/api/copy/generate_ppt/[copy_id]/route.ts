@@ -68,7 +68,7 @@ export async function GET(
         { role: "system", content: "You are a helpful assistant." },
         { role: "user", content: prompt }
       ],
-      model: "deepseek-chat",
+      model: "deepseek-reasoner",
     });
 
     const pptContent = completion.choices[0].message.content || '';

@@ -65,6 +65,7 @@ export async function POST(request: Request): Promise<Response> {
     })
     
     const body = await request.json()
+
     const newTopic = await prisma.vms_topic.create({
       data: {
         ...body,
@@ -72,6 +73,7 @@ export async function POST(request: Request): Promise<Response> {
         user_id: userid
       }
     })
+    
     return new Response(JSON.stringify(newTopic), {
       status: 201,
       headers: {

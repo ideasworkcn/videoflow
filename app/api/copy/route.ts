@@ -122,7 +122,8 @@ export async function POST(request: Request): Promise<Response> {
         finished_script_num: 0,
         cjsj: new Date(),
         user_id:userid,
-        pxh: newPxh
+        pxh: newPxh,
+        content: body.content
       }
     })
 

@@ -1,8 +1,7 @@
 "use client";
-// import { defaultEditorContent } from "@/lib/content";
+import { defaultEditorContent } from "@/lib/content";
 import { novelcopy } from "@/lib/copyContent";
 import { Button } from "@/components/ui/button"
-// import { exportMarkdownToPdf } from '@/lib/markdownToPdf';
 import {
   EditorCommand,
   EditorCommandEmpty,
@@ -87,11 +86,11 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
     setSaveStatus("unSaved");
   }, 500);
 
-  // useEffect(() => {
-  //   const content = window.localStorage.getItem("novel-content");
-  //   if (content) setInitialContent(JSON.parse(content));
-  //   else setInitialContent(defaultEditorContent);
-  // }, []);
+  useEffect(() => {
+    const content = window.localStorage.getItem("novel-content");
+    if (content) setInitialContent(JSON.parse(content));
+    else setInitialContent(defaultEditorContent);
+  }, []);
 
   useEffect(() => {
     if (copy?.content) {
@@ -124,9 +123,9 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
             const heading = parsedContent.content.find((item: any) => item.type === 'heading');
             const paragraph = parsedContent.content.find((item: any) => item.type === 'paragraph');
             
-            // if (heading?.content?.[0]?.text) {
-            //   copy.title = heading.content[0].text;
-            // }
+            if (heading?.content?.[0]?.text) {
+              copy.title = heading.content[0].text;
+            }
             // if (paragraph?.content?.[0]?.text) {
             //   copy.intro = paragraph.content[0].text;
             // }
@@ -219,13 +218,21 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
           保存
         </Button>
         
-        <Button 
+        {/* <Button 
           variant="outline" 
           size="sm"
           onClick={handleExport}
           className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground hover:bg-accent/80"
         >
           导出
+        </Button> */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => window.open(`/notion/copy/${copy?.id}`, '_blank')}
+          className="rounded-lg bg-accent px-2 py-1 text-sm text-muted-foreground hover:bg-accent/80"
+        >
+          分享或打印
         </Button>
       </div>
       <EditorRoot>

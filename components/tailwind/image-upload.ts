@@ -2,7 +2,8 @@ import { createImageUpload } from "novel/plugins";
 import { toast } from "sonner";
 
 const onUpload = (file: File) => {
-  const promise = fetch("/api/upload", {
+  // const promise = fetch("/api/upload"  原先接口为 oss
+  const promise = fetch("/api/upload/local-img", {
     method: "POST",
     headers: {
       "content-type": file?.type || "application/octet-stream",

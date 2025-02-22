@@ -35,6 +35,8 @@ model vms_copy {
   copykeywords        String?
   ppt_content         String?
 
+  topic              vms_topic?  @relation(fields: [topic_id], references: [id]) 
+
   @@index([topic_id, user_id])
 }
 
@@ -128,6 +130,7 @@ model vms_topic {
   target            String?
   user_id           String?
   advantage         String?
+  copies            vms_copy[]
 
   @@index([user_id])
 }

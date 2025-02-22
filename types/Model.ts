@@ -34,6 +34,7 @@ export interface VmsTopic {
   title?: string;
   description?: string;
   created_at?: Date;
+  copies?: VmsCopy[];
 }
 
 export interface VmsCopy {
@@ -53,6 +54,7 @@ export interface VmsCopy {
   rich_content?: string;
   copykeywords?: string;
   ppt_content?: string;
+  topic?: VmsTopic;
 }
 
 export interface VmsScript {
