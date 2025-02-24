@@ -793,7 +793,7 @@ const TopicSkeleton = () => (
         
            {/* 右侧内容区域 */}
         <div className="flex-1 p-8 h-screen overflow-scroll">
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 ml-10">
             {/* 面包屑导航 */}
             {getSelectedItemInfo() && (
               <Breadcrumb>

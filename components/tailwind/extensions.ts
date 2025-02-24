@@ -23,6 +23,11 @@ import {
 } from "novel/extensions";
 import { UploadImagesPlugin } from "novel/plugins";
 
+import { Table } from '@tiptap/extension-table'
+import { TableRow } from '@tiptap/extension-table-row'
+import { TableHeader } from '@tiptap/extension-table-header'
+import { TableCell } from '@tiptap/extension-table-cell'
+
 import { cx } from "class-variance-authority";
 import { common, createLowlight } from "lowlight";
 
@@ -159,6 +164,54 @@ const markdownExtension = MarkdownExtension.configure({
   transformCopiedText: false,
 });
 
+const table = Table.configure({
+  resizable: true,
+  allowTableNodeSelection: true,
+  lastColumnResizable: true, 
+  handleWidth: 5,
+  cellMinWidth: 100,
+  // 移除handleClass配置，因为它不是Table扩展支持的选项
+  HTMLAttributes: {
+    class: cx('min-w-full border-collapse bg-white rounded-lg overflow-hidden border border-gray-200 relative'),
+  },
+});
+
+const tableRow = TableRow.configure({
+  HTMLAttributes: {
+    class: cx('group/row'),
+  },
+});
+
+const tableHeader = TableHeader.configure({
+  HTMLAttributes: {
+    class: cx(
+      'border-b-2 border-r border-gray-200 bg-gray-100 p-3 text-left font-semibold text-gray-600',
+      'first:rounded-tl-lg last:rounded-tr-lg',
+      'group-hover/row:bg-gray-50',
+      'hover:border-blue-300 hover:border-2',
+      'selection:bg-blue-100',
+      'group-focus-within:ring-2 group-focus-within:ring-blue-500 group-focus-within:z-10',
+      'cursor-move select-none'
+    ),
+  },
+});
+
+const tableCell = TableCell.configure({
+  HTMLAttributes: {
+    class: cx(
+      'p-3 border-b border-r border-gray-200 text-gray-700 align-middle relative',
+      'group-hover/row:bg-gray-50',
+      'selection:bg-blue-100',
+      'hover:border-blue-300 hover:border-2',
+      'focus:z-10 focus:outline-none focus:ring-2 focus:ring-blue-500',
+      'data-[column-selected=true]:bg-blue-50 data-[column-selected=true]:border-blue-400 data-[column-selected=true]:border-2',
+      'data-[cell-selected=true]:bg-blue-100 data-[cell-selected=true]:border-blue-500 data-[cell-selected=true]:border-2',
+      'cursor-move select-none',
+       'cursor-col-resize'
+    ),
+  },
+});
+
 export const defaultExtensions = [
   starterKit,
   placeholder,
@@ -181,4 +234,8 @@ export const defaultExtensions = [
   Color,
   CustomKeymap,
   GlobalDragHandle,
+  table,
+  tableRow,
+  tableHeader,
+  tableCell,
 ];

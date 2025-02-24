@@ -12,9 +12,12 @@ import {
   Text,
   TextQuote,
   Sparkles,
+  ChartArea,
+  Table,
   Twitter,
   Youtube,
 } from "lucide-react";
+import mermaid from 'mermaid'
 import { createSuggestionItems } from "novel/extensions";
 import { Command, renderItems } from "novel/extensions";
 import { uploadFn } from "./image-upload";
@@ -307,6 +310,7 @@ export const suggestionItems = createSuggestionItems([
     icon: <Code size={18} />,
     command: ({ editor, range }) => editor.chain().focus().deleteRange(range).toggleCodeBlock().run(),
   },
+  
   {
     title: "Image",
     description: "Upload an image from your computer.",
@@ -328,6 +332,230 @@ export const suggestionItems = createSuggestionItems([
       input.click();
     },
   },
+  {
+    title: "Mermaid 图表",
+    description: "添加 Mermaid 流程图",
+    icon: <ChartArea className="w-6 h-6" />,
+    command: ({ editor, range }) => {
+      editor.chain().focus();
+      // 创建弹出框
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-50';
+      
+      const modalContent = document.createElement('div');
+      modalContent.className = 'bg-white rounded-lg shadow-lg p-6 w-full max-w-2xl';
+      modal.appendChild(modalContent);
+
+      // 创建标题
+      const header = document.createElement('div');
+      header.className = 'text-lg font-medium mb-4';
+      header.textContent = '编辑 Mermaid 图表';
+      modalContent.appendChild(header);
+
+      // 创建文本输入框
+      const textarea = document.createElement('textarea');
+      textarea.value=`graph TD;
+    A[用户输入凭据] --> B{系统验证凭据};
+    B -- 有效 --> C[授予访问权限];
+    B -- 无效 --> D[显示错误信息];`;
+      textarea.className = 'w-full h-40 p-3 border rounded-lg mb-4 font-mono text-sm whitespace-pre tab-size-4';
+      textarea.style.tabSize = '4';
+      textarea.wrap = 'off';
+      textarea.spellcheck = false;
+      modalContent.appendChild(textarea);
+
+      // 创建预览区域
+      const preview = document.createElement('div');
+      preview.className = 'w-full p-4 border rounded-lg mb-4 bg-gray-50';
+      modalContent.appendChild(preview);
+
+      // 预览更新函数
+      const updatePreview = async () => {
+        try {
+          const id = `preview-${Math.random().toString(36).substr(2, 9)}`;
+          preview.innerHTML = '';
+          const previewContainer = document.createElement('div');
+          previewContainer.classList.add('mermaid');
+          previewContainer.setAttribute('id', id);
+          previewContainer.textContent = textarea.value;
+          preview.appendChild(previewContainer);
+          
+          await mermaid.init(undefined, previewContainer);
+        } catch (error) {
+          preview.innerHTML = '<div class="text-red-500 p-2">预览失败</div>';
+        }
+      };
+
+      // 使用防抖优化实时预览
+      let debounceTimer: NodeJS.Timeout;
+      textarea.oninput = () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          updatePreview();
+        }, 300);
+      };
+
+      // 创建按钮容器
+      const buttonContainer = document.createElement('div');
+      buttonContainer.className = 'flex justify-end gap-2';
+      
+      // 创建确认按钮
+      const confirmButton = document.createElement('button');
+      confirmButton.className = 'px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700';
+      confirmButton.textContent = '确认';
+      
+      // 创建取消按钮
+      const cancelButton = document.createElement('button');
+      cancelButton.className = 'px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200';
+      cancelButton.textContent = '取消';
+
+      buttonContainer.appendChild(cancelButton);
+      buttonContainer.appendChild(confirmButton);
+      modalContent.appendChild(buttonContainer);
+
+      // 添加到body
+      document.body.appendChild(modal);
+
+      // 初始预览
+      updatePreview();
+
+       // 确认按钮点击事件
+       confirmButton.onclick = async () => {
+        try {
+          const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+          
+          editor
+            .chain()
+            .focus()
+            .deleteRange(range)
+            // .setCodeBlock({ language: 'mermaid' })
+            // .insertContent(textarea.value)
+            .insertContent({
+              type: 'codeBlock',
+              attrs: { language: 'mermaid' },
+              content: [{
+                type: 'text',
+                text: textarea.value
+              }]
+            })
+            // .insertContent({
+            //   type: 'mermaid',
+            //   attrs: {
+            //     code: textarea.value,
+            //     diagramId: diagramId
+            //   }
+            // })
+            .run();
+
+            
+          document.body.removeChild(modal);
+        } catch (error) {
+          console.error('Mermaid 渲染错误:', error);
+          alert('图表渲染失败，请检查语法');
+        }
+      };
+
+      // 取消按钮点击事件
+      cancelButton.onclick = () => {
+        document.body.removeChild(modal);
+      };
+
+      // ESC 键关闭弹窗
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          document.body.removeChild(modal);
+          document.removeEventListener('keydown', handleKeyDown);
+        }
+      };
+      document.addEventListener('keydown', handleKeyDown);
+    },
+  },
+  // {
+  //   title: "Mermaid2 图表",
+  //   description: "添加 Mermaid 流程图",
+  //   icon: <ChartArea className="w-6 h-6" />,
+  //   command: ({ editor, range }) => {
+  //     const defaultCode = `
+  //                     graph TD;
+  //                     A[开始] --> B[处理];
+  //                     B --> C[结束];
+  //                     `;
+  //     const diagramId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+  //     editor
+  //       .chain()
+  //       .focus()
+  //       .deleteRange(range)
+  //       .setCodeBlock({ language: 'mermaid' })
+  //       .insertContent(defaultCode)
+  //       .insertContent({
+  //           type: 'mermaid',
+  //           attrs: {
+  //             code: defaultCode,
+  //             diagramId: diagramId
+  //           }
+  //         })
+  //       .run();
+  //   },
+  // },
+  {
+    title: "表格",
+    description: "插入表格",
+    searchTerms: ["table", "grid"],
+    icon: <Table size={18} />,
+    command: ({ editor, range }) => {
+      // 插入表格节点
+      editor
+        .chain()
+        .focus()
+        .deleteRange(range)
+        .insertTable({ 
+          rows: 3, 
+          cols: 3, 
+          withHeaderRow: true 
+        })
+        .run();
+
+      // 创建浮动工具栏
+      const floatingMenu = document.createElement('div');
+      floatingMenu.className = 'fixed bottom-40 right-4 flex gap-2 p-2 bg-white rounded-lg shadow-lg z-50';
+      
+      const buttons = [
+        { text: '添加行', cmd: () => editor.chain().focus().addRowAfter().run() },
+        { text: '添加列', cmd: () => editor.chain().focus().addColumnAfter().run() },
+        { text: '删除行', cmd: () => editor.chain().focus().deleteRow().run(), class: 'text-red-600' },
+        { text: '删除列', cmd: () => editor.chain().focus().deleteColumn().run(), class: 'text-red-600' },
+        { text: '删除表格', cmd: () => editor.chain().focus().deleteTable().run(), class: 'text-red-600' },
+      ];
+
+      buttons.forEach(({ text, cmd, class: className = '' }) => {
+        const button = document.createElement('button');
+        button.className = `px-2 py-1 text-xs bg-white border rounded hover:bg-gray-50 ${className}`;
+        button.textContent = text;
+        button.onclick = cmd;
+        floatingMenu.appendChild(button);
+      });
+
+      document.body.appendChild(floatingMenu);
+
+      // 监听表格选择状态
+      const updateToolbarVisibility = () => {
+        const isTableSelected = editor.isActive('table');
+        floatingMenu.style.display = isTableSelected ? 'flex' : 'none';
+      };
+
+      editor.on('selectionUpdate', updateToolbarVisibility);
+      editor.on('focus', updateToolbarVisibility);
+      editor.on('blur', () => {
+        setTimeout(() => {
+          if (!editor.isActive('table')) {
+            document.body.removeChild(floatingMenu);
+            editor.off('selectionUpdate', updateToolbarVisibility);
+          }
+        }, 200);
+      });
+    },
+  }
   // {
   //   title: "Youtube",
   //   description: "Embed a Youtube video.",

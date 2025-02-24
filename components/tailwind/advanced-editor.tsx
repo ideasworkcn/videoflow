@@ -13,6 +13,7 @@ import {
   type JSONContent,
 } from "novel";
 import { ImageResizer, handleCommandNavigation,MarkdownExtension } from "novel/extensions";
+import { MermaidExtension } from '@/components/tailwind/MermaidExtension'
 import { useEffect, useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { defaultExtensions } from "./extensions";
@@ -37,9 +38,10 @@ const markdownExtension = MarkdownExtension.configure({
   // 配置选项
   html: true, // 是否允许 HTML
   linkify: true, // 自动将 URL 转换为链接
-  breaks: true, // 将换行符转换为 <br>
+  breaks: false, // 将换行符转换为 <br>
 });
-const extensions = [...defaultExtensions, slashCommand,markdownExtension];
+// const extensions = [...defaultExtensions, slashCommand,markdownExtension];
+const extensions = [...defaultExtensions, slashCommand, markdownExtension, MermaidExtension]
 
 interface TailwindAdvancedEditorProps {
   copy?: VmsCopy; // You might want to specify a more specific type here
