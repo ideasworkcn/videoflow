@@ -15,6 +15,7 @@ import {
   ChartArea,
   Table,
   Twitter,
+  VideoIcon,
   Youtube,
 } from "lucide-react";
 import mermaid from 'mermaid'
@@ -515,73 +516,66 @@ export const suggestionItems = createSuggestionItems([
           withHeaderRow: true 
         })
         .run();
-
-      // 创建浮动工具栏
-      const floatingMenu = document.createElement('div');
-      floatingMenu.className = 'fixed bottom-40 right-4 flex gap-2 p-2 bg-white rounded-lg shadow-lg z-50';
-      
-      const buttons = [
-        { text: '添加行', cmd: () => editor.chain().focus().addRowAfter().run() },
-        { text: '添加列', cmd: () => editor.chain().focus().addColumnAfter().run() },
-        { text: '删除行', cmd: () => editor.chain().focus().deleteRow().run(), class: 'text-red-600' },
-        { text: '删除列', cmd: () => editor.chain().focus().deleteColumn().run(), class: 'text-red-600' },
-        { text: '删除表格', cmd: () => editor.chain().focus().deleteTable().run(), class: 'text-red-600' },
-      ];
-
-      buttons.forEach(({ text, cmd, class: className = '' }) => {
-        const button = document.createElement('button');
-        button.className = `px-2 py-1 text-xs bg-white border rounded hover:bg-gray-50 ${className}`;
-        button.textContent = text;
-        button.onclick = cmd;
-        floatingMenu.appendChild(button);
-      });
-
-      document.body.appendChild(floatingMenu);
-
-      // 监听表格选择状态
-      const updateToolbarVisibility = () => {
-        const isTableSelected = editor.isActive('table');
-        floatingMenu.style.display = isTableSelected ? 'flex' : 'none';
-      };
-
-      editor.on('selectionUpdate', updateToolbarVisibility);
-      editor.on('focus', updateToolbarVisibility);
-      editor.on('blur', () => {
-        setTimeout(() => {
-          if (!editor.isActive('table')) {
-            document.body.removeChild(floatingMenu);
-            editor.off('selectionUpdate', updateToolbarVisibility);
-          }
-        }, 200);
-      });
     },
-  }
-  // {
-  //   title: "Youtube",
-  //   description: "Embed a Youtube video.",
-  //   searchTerms: ["video", "youtube", "embed"],
-  //   icon: <Youtube size={18} />,
-  //   command: ({ editor, range }) => {
-  //     const videoLink = prompt("Please enter Youtube Video Link");
-  //     //From https://regexr.com/3dj5t
-  //     const ytregex = new RegExp(
-  //       /^((?:https?:)?\/\/)?((?:www|m)\.)?((?:youtube\.com|youtu.be))(\/(?:[\w\-]+\?v=|embed\/|v\/)?)([\w\-]+)(\S+)?$/,
-  //     );
+  },
+  {
+    title: "Youtube",
+    description: "Embed a Youtube video.",
+    searchTerms: ["video", "youtube", "embed"],
+    icon: <Youtube size={18} />,
+    command: ({ editor, range }) => {
+      const videoLink = prompt("Please enter Youtube Video Link");
+      //From https://regexr.com/3dj5t
+      const ytregex = new RegExp(
+        /^((?:https?:)?\/\/)?((?:www|m)\.)?((?:youtube\.com|youtu.be))(\/(?:[\w\-]+\?v=|embed\/|v\/)?)([\w\-]+)(\S+)?$/,
+      );
 
-  //     if (videoLink && ytregex.test(videoLink)) {
-  //       editor
-  //         .chain()
-  //         .focus()
-  //         .deleteRange(range)
-  //         .setYoutubeVideo({
-  //           src: videoLink,
-  //         })
-  //         .run();
-  //     } else if (videoLink !== null) {
-  //       alert("Please enter a correct Youtube Video Link");
-  //     }
-  //   },
-  // },
+      if (videoLink && ytregex.test(videoLink)) {
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .setYoutubeVideo({
+            src: videoLink,
+          })
+          .run();
+      } else if (videoLink !== null) {
+        alert("Please enter a correct Youtube Video Link");
+      }
+    },
+  },
+  {
+    title: "Bilibili 视频",
+    description: "嵌入 Bilibili 视频", 
+    searchTerms: ["video", "bilibili", "embed"],
+    icon: <VideoIcon size={18} />,
+    command: ({ editor, range }) => {
+      const bvid = prompt("请输入视频BV号");
+      // const bvid='BV1Bu4m1F7zv'
+      if (!bvid) return;
+      
+      editor
+        .chain()
+        .focus()
+        .deleteRange(range)
+        .insertContent([{
+          type: 'iframe',
+          attrs: {
+            src: `//player.bilibili.com/player.html?bvid=${bvid}&p=1&autoplay=1&danmaku=1`,
+            scrolling: 'no',
+            border: '0',
+            frameborder: 'no',
+            framespacing: '0',
+            allowfullscreen: true,
+            sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms',
+            width: '100%',
+            height: '500',
+            class: 'w-full aspect-video rounded-lg'
+          }
+        }])
+        .run();
+    }
+  }
   // {
   //   title: "Twitter",
   //   description: "Embed a Tweet.",
