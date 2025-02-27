@@ -236,7 +236,6 @@ export default function CopyEditPage() {
 
       <style jsx global>{`
         @media print {
-
           @page {
             margin: 2cm;
           }
@@ -251,19 +250,36 @@ export default function CopyEditPage() {
           }
 
           article {
-            position: fixed;
+            // 移除 fixed 定位
+            position: relative;
             left: 0;
             top: 0;
             width: 100%;
+            // 添加打印相关样式
+            break-inside: auto;
+            page-break-inside: auto;
           }
 
-          .mermaid-container {
+          // 添加分页控制
+          h1, h2, h3 {
+            break-before: auto;
+            break-after: avoid;
+          }
+
+          table, figure, .mermaid-container {
+            break-inside: avoid;
             page-break-inside: avoid;
             background: white !important;
           }
           
           .mermaid-container svg {
             max-height: 100% !important;
+          }
+
+          // 优化打印布局
+          p, ul, ol {
+            orphans: 3;
+            widows: 3;
           }
         }
         
