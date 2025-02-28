@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink,BreadcrumbSeparator,BreadcrumbList } from "@/components/ui/breadcrumb";
-import { MoreVertical, Plus, Copy, Trash, Search, Share, Folder, FolderOpen,Slash } from 'lucide-react';
+import { MoreVertical, Plus, Trash, Search, Share, Folder, FolderOpen,Slash } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -526,8 +526,12 @@ const updateTopicsPxh = async (topics: Topic[]) => {
    
     }
   } else {
+    const updatedCopy = {
+      ...removed,
+      topic_id: destTopic.id
+    };
     // 跨话题拖拽
-    destCopies.splice(destination.index, 0, removed);
+    destCopies.splice(destination.index, 0, updatedCopy);
     // 更新两个话题的 copies 的 pxh
     const updatedSourceCopies = sourceCopies.map((copy, index) => ({
       ...copy,
