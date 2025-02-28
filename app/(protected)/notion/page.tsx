@@ -498,7 +498,7 @@ const updateTopicsPxh = async (topics: Topic[]) => {
   if (!sourceTopic || !destTopic) return;
 
   const sourceCopies = Array.from(sourceTopic.copies);
-  const destCopies = Array.from(destTopic.copies);
+  const destCopies = Array.from(destTopic.copies || []);
   const [removed] = sourceCopies.splice(source.index, 1);
 
   if (source.droppableId === destination.droppableId) {
@@ -736,6 +736,11 @@ const TopicSkeleton = () => (
                                   {...provided.droppableProps}
                                   ref={provided.innerRef}
                                 >
+                                  {topic.copies.length === 0 && (
+                                    <div className="text-sm text-gray-400 py-2">
+                                      将文案拖拽到此处
+                                    </div>
+                                  )}
                                   {topic.copies.map((copy, index) => (
                                     <Draggable key={copy.id} draggableId={copy.id} index={index}>
                                       {(provided) => (
