@@ -140,7 +140,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
       }
       const updatedCopy:VmsCopy = {
         ...copy,
-        content: content || '', // Ensure content is always a string
+        content: JSON.stringify(content) || '', // Ensure content is always a string
         rich_content: markdownContent || '',
       };
 
