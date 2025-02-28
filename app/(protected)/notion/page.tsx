@@ -112,7 +112,7 @@ export default function Page() {
         
         const data = await response.json()
         if(data.content){
-          window.localStorage.setItem("novel-content", JSON.stringify(data.content))
+          localStorage.setItem("novel-content", JSON.stringify(data.content))
         }
         setCopy(data)
         // 设置选中状态和展开状态
@@ -227,11 +227,14 @@ export default function Page() {
   
         const data = await response.json();
         setTopics(data);
-        // 自动选择第一个话题
-        if (data.length > 0) {
-            if(data[0].copies.length>0){
-              fetchCopy(data[0].copies[0].id, data[0].id);
-            }       
+        // 从 localStorage 获取上次查看的内容
+        const lastViewed = localStorage.getItem('lastViewedCopy');
+        if (lastViewed) {
+          const { topicId, copyId } = JSON.parse(lastViewed);
+          fetchCopy(copyId, topicId);
+        } else if (data.length > 0 && data[0].copies.length > 0) {
+          // 如果没有上次查看记录，则显示第一个文案
+          fetchCopy(data[0].copies[0].id, data[0].id);
         }
       } catch (error) {
         console.error('获取话题失败:', error);
@@ -316,7 +319,7 @@ export default function Page() {
           description: '文案已成功添加',
         })
 
-        window.localStorage.removeItem("novel-content")
+        localStorage.removeItem("novel-content")
         setTopics(prev => prev.map(t => ({
           ...t,
           copies: t.id === topicId ? [...t.copies, data] : t.copies
@@ -388,7 +391,9 @@ export default function Page() {
 
   const handleCopyClick = (e: React.MouseEvent, topicId: string, copyId: string) => {
     e.stopPropagation();
-    window.localStorage.removeItem("novel-content")
+    localStorage.removeItem("novel-content")
+    // 保存当前查看的文案信息
+    localStorage.setItem('lastViewedCopy', JSON.stringify({ topicId, copyId }));
     fetchCopy(copyId, topicId);
   };
 
@@ -646,7 +651,7 @@ const TopicSkeleton = () => (
 
 
           <div className="flex justify-between my-4">
-            <h2 className="text-lg font-semibold">我的项目</h2>
+            <h2 className="text-lg font-semibold">项目文案管理</h2>
             {/* <button 
               className="btn-primary text-sm"
               onClick={() => handleTopicAction('addTopic', '')}

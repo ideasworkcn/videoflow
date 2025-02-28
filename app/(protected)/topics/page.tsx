@@ -237,7 +237,7 @@ export default function TopicsPage() {
                       <Button 
                         variant="link" 
                         className="p-0 text-left font-semibold text-lg h-auto"
-                        onClick={() => window.open(`/topics/${topic.id}`, '_blank')}
+                        // onClick={() => window.open(`/topics/${topic.id}`, '_blank')}
                       >
                         {topic.name || 'N/A'}
                       </Button>
