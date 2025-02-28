@@ -47,6 +47,11 @@ interface TailwindAdvancedEditorProps {
   copy?: VmsCopy; // You might want to specify a more specific type here
   saveCopy?: (copy: VmsCopy) => Promise<void>;
 }
+declare global {
+  interface Window {
+    editorInstance: EditorInstance;
+  }
+}
 
 const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps) => {
   const [initialContent, setInitialContent] = useState<null | JSONContent>(null);
@@ -108,29 +113,26 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
     }
   }, [copy]);
 
-  const saveNovelCopy = async () => {
+  const saveNovelCopy = async (editor?: EditorInstance) => {
     try {
       if (!copy || !saveCopy) return;
       
       setSaveStatus('保存中...');
-      const content = window.localStorage.getItem('novel-content');
       // const htmlContent = window.localStorage.getItem('html-content');
-      const markdownContent = window.localStorage.getItem('markdown');
+    // 直接从编辑器获取最新内容
+    const content = editor ? editor.getJSON() : JSON.parse(localStorage.getItem('novel-content') || 'null');
+    const markdownContent = editor ? editor.storage.markdown.getMarkdown() : localStorage.getItem('markdown') || '';
 
       // Extract title and intro from content if it exists
       if (content) {
         try {
-          const parsedContent = JSON.parse(content);
-          if (parsedContent?.content?.length > 0) {
-            const heading = parsedContent.content.find((item: any) => item.type === 'heading');
-            const paragraph = parsedContent.content.find((item: any) => item.type === 'paragraph');
+          if (content?.content?.length > 0) {
+            const heading = content.content.find((item: any) => item.type === 'heading');
+            const paragraph = content.content.find((item: any) => item.type === 'paragraph');
             
             if (heading?.content?.[0]?.text) {
               copy.title = heading.content[0].text;
             }
-            // if (paragraph?.content?.[0]?.text) {
-            //   copy.intro = paragraph.content[0].text;
-            // }
           }
         } catch (error) {
           console.error('Error parsing content:', error);
@@ -176,7 +178,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
       // 检查是否是 Ctrl/Cmd + S
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();  // 阻止浏览器默认保存行为
-        saveNovelCopy();     // 调用保存函数
+        saveNovelCopy(window.editorInstance);     // 调用保存函数
       }
     };
 
@@ -214,7 +216,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
         <Button 
           variant="outline" 
           size="sm"
-          onClick={saveNovelCopy}
+          onClick={() => saveNovelCopy(window.editorInstance)} 
           className="rounded-lg bg-accent px-2 py-1 text-sm  hover:bg-accent/80"
         >
           保存
@@ -256,6 +258,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
           onUpdate={({ editor }) => {
             debouncedUpdates(editor);
             // setSaveStatus("Unsaved");
+            window.editorInstance = editor; // 存储编辑器实例
           }}
           slotAfter={<ImageResizer />}
         >
