@@ -20,7 +20,7 @@ export default function ProgressPage() {
   const [copies, setCopies] = useState<VmsCopy[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
-  const searchParams = useSearchParams()
+  // const searchParams = useSearchParams()
 
   const fetchTopics = async () => {
     try {
@@ -48,8 +48,10 @@ export default function ProgressPage() {
       const data = await response.json()
       setTopics(data)
 
+      const params = new URLSearchParams(window.location.search)
+      const topicId = params.get('topicid')
       // Check if there's a topicid in URL params
-      const topicId = searchParams.get('topicid')
+      // const topicId = searchParams.get('topicid')
       if (topicId) {
         // Validate if the topic exists
         const topicExists = data.some((t: VmsTopic) => t.id === topicId)
