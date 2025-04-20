@@ -242,7 +242,8 @@ export default function CopyEditPage() {
 
           body * {
             visibility: hidden;
-          }
+            font-family: 'AlibabaPuHuiTi';
+           }
 
           article,
           article * {

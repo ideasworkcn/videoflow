@@ -111,6 +111,8 @@ export default function Page() {
         }
         
         const data = await response.json()
+        // 在设置新内容前再次清除旧内容
+        localStorage.removeItem("novel-content");
         if(data.content){
           localStorage.setItem("novel-content", JSON.stringify(data.content))
         }

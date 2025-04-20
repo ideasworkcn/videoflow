@@ -58,6 +58,8 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
   const [saveStatus, setSaveStatus] = useState("unSaved");
   const [charsCount, setCharsCount] = useState<number>(0);
   const router = useRouter();
+  const [editorInstance, setEditorInstance] = useState<EditorInstance | null>(null); // 新增状态
+
 
   const [openNode, setOpenNode] = useState(false);
   const [openColor, setOpenColor] = useState(false);
@@ -87,21 +89,24 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
     const totalCount = chineseCharCount + wordCount; // 综合统计
     
     setCharsCount(totalCount);
-    window.localStorage.setItem("html-content", highlightCodeblocks(editor.getHTML()));
-    window.localStorage.setItem("novel-content", JSON.stringify(json));
-    window.localStorage.setItem("markdown", editor.storage.markdown.getMarkdown());
+    localStorage.setItem("html-content", highlightCodeblocks(editor.getHTML()));
+    localStorage.setItem("novel-content", JSON.stringify(json));
+    localStorage.setItem("markdown", editor.storage.markdown.getMarkdown());
     setSaveStatus("unSaved");
   }, 500);
 
   useEffect(() => {
-    const content = window.localStorage.getItem("novel-content");
-    if (content) setInitialContent(JSON.parse(content));
-    else setInitialContent(defaultEditorContent);
-  }, []);
-
-  useEffect(() => {
     if (copy?.content) {
       try {
+        // 清除旧内容
+        localStorage.removeItem("novel-content");
+        localStorage.removeItem("markdown");
+         // 重置编辑器实例
+         if (editorInstance) {
+          editorInstance.destroy();
+          setEditorInstance(null);
+        }
+        
         const parsedContent = JSON.parse(copy.content);
         setInitialContent(parsedContent);
       } catch (error) {
@@ -111,7 +116,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
     } else {
       setInitialContent(novelcopy(copy?.title, copy?.intro));
     }
-  }, [copy]);
+  }, [copy]); 
 
   const saveNovelCopy = async (editor?: EditorInstance) => {
     try {
@@ -178,7 +183,9 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
       // 检查是否是 Ctrl/Cmd + S
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();  // 阻止浏览器默认保存行为
-        saveNovelCopy(window.editorInstance);     // 调用保存函数
+        if (editorInstance) {
+          saveNovelCopy(editorInstance);     // 调用保存函数
+        }
       }
     };
 
@@ -258,7 +265,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
           onUpdate={({ editor }) => {
             debouncedUpdates(editor);
             // setSaveStatus("Unsaved");
-            window.editorInstance = editor; // 存储编辑器实例
+            setEditorInstance(editor)
           }}
           slotAfter={<ImageResizer />}
         >
