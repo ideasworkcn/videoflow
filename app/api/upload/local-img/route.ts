@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
         console.log(`buffer大小: ${buffer.length} bytes`)
 
         // 确保上传目录存在
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads')
+        const uploadDir = path.join(process.cwd(),  'uploads')
         console.log(`上传目录: ${uploadDir}`)
         
         // 生成唯一文件名
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
         await writeFile(filePath, buffer)
         console.log("文件写入成功")
 
-        const fileUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/uploads/${uniqueFilename}`
+        const fileUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/uploads/${uniqueFilename}`
         console.log(`文件访问URL: ${fileUrl}`)
         
         return NextResponse.json({
