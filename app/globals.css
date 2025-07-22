@@ -175,3 +175,52 @@ pre {
     @apply bg-background text-foreground;
   }
 }
+
+/* 幻灯片字体样式 */
+.reveal h1, .reveal h2, .reveal h3, .reveal h4, .reveal h5, .reveal h6 {
+  font-family: '优设标题黑', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-weight: bold;
+}
+
+.reveal p, .reveal li, .reveal td, .reveal th {
+  font-family: 'AlibabaPuHuiTi', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* 不同风格的字体类 */
+.reveal-creative h1, .reveal-creative h2, .reveal-creative h3 {
+  font-family: '锐字真言体', 'Noto Sans SC', sans-serif;
+}
+
+.reveal-fun h1, .reveal-fun h2, .reveal-fun h3 {
+  font-family: '站酷快乐体', 'Noto Sans SC', sans-serif;
+}
+
+/* 文本截断样式 */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 拖拽时的样式 */
+.dragging {
+  transform: rotate(5deg);
+  z-index: 1000;
+}
+
+/* 脚本卡片动画 */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.script-card {
+  animation: slideIn 0.3s ease-out;
+}

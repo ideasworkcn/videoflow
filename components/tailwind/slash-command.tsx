@@ -17,6 +17,7 @@ import {
   Twitter,
   VideoIcon,
   Youtube,
+  TableIcon
 } from "lucide-react";
 import mermaid from 'mermaid'
 import { createSuggestionItems } from "novel/extensions";
@@ -138,7 +139,7 @@ export const suggestionItems = createSuggestionItems([
       按照选取的结构按照如下顺序编写文案内容，要求隐晦的推荐产品：
       - 引人入胜的开头：使用目标用户痛点抓住注意力，理解目标受众的情感需求，引发兴趣和共鸣。
       - 提供实际案例：通过真实经历和情感故事拉近与观众的距离，增强说服力和实用性。
-      - 生动描述细节：增强真实感和画面感。
+      - 生动描述细节：增强真实感画面感。
       - 设立冲突或疑问：引发好奇心和关注度。
       - 提供解决方案：针对问题给出具体建议。
       - 呼吁行动：引导观众采取实际行动。
@@ -499,25 +500,38 @@ export const suggestionItems = createSuggestionItems([
   //       .run();
   //   },
   // },
+  // Remove or comment out the table command since table extensions are not available
+  // {
+  //   title: "表格",
+  //   description: "插入表格",
+  //   searchTerms: ["table", "grid"],
+  //   icon: <Table size={18} />,
+  //   command: ({ editor, range }) => {
+  //     // 插入表格节点
+  //     editor
+  //       .chain()
+  //       .focus()
+  //       .deleteRange(range)
+  //       .insertTable({ 
+  //         rows: 3, 
+  //         cols: 3, 
+  //         withHeaderRow: true 
+  //       })
+  //       .run();
+  //   },
+  // },
+  
+  // Alternative: Replace with a simple HTML table insertion
+  // 在表格命令部分，应该可以正常使用：
   {
-    title: "表格",
-    description: "插入表格",
-    searchTerms: ["table", "grid"],
-    icon: <Table size={18} />,
-    command: ({ editor, range }) => {
-      // 插入表格节点
-      editor
-        .chain()
-        .focus()
-        .deleteRange(range)
-        .insertTable({ 
-          rows: 3, 
-          cols: 3, 
-          withHeaderRow: true 
-        })
-        .run();
-    },
+  title: "表格",
+  description: "插入一个3x3的表格",
+  searchTerms: ["table", "表格"],
+  icon: <TableIcon size={18} />,
+  command: ({ editor, range }) => {
+    editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
   },
+},
   {
     title: "Youtube",
     description: "Embed a Youtube video.",

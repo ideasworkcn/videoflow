@@ -27,6 +27,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { FileText, Plus, Search, Filter } from 'lucide-react'
+
+// 空状态组件
+const EmptyState = ({ onCreateScript, isFiltered }: { onCreateScript: () => void, isFiltered: boolean }) => (
+  <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+    <div className="w-24 h-24 mx-auto mb-6 text-gray-300">
+      <FileText className="w-full h-full" />
+    </div>
+    <h3 className="text-xl font-semibold text-gray-900 mb-2">
+      {isFiltered ? '没有找到匹配的脚本' : '还没有脚本'}
+    </h3>
+    <p className="text-gray-500 mb-6 max-w-md">
+      {isFiltered 
+        ? '尝试调整搜索条件或筛选器来查找脚本' 
+        : '开始创建您的第一个脚本，或使用AI生成功能快速创建脚本内容'
+      }
+    </p>
+    {!isFiltered && (
+      <div className="flex gap-3">
+        <Button onClick={onCreateScript} className="flex items-center gap-2">
+          <Plus className="w-4 h-4" />
+          创建脚本
+        </Button>
+      </div>
+    )}
+  </div>
+)
 
 export default function ScriptsPage() {
   const searchParams = useParams()
@@ -387,150 +414,263 @@ export default function ScriptsPage() {
   }
 
   return (
-    <div className="container mx-auto flex flex-col h-full">
-      <div className="flex-1 p-6">
-        <div className="flex flex-col gap-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold">Scripts</h1>
-              <p className="text-muted-foreground">Manage and run your scripts here.</p>
+    <div className="min-h-screen bg-gray-50">
+      <div className="container mx-auto px-4 py-6">
+        {/* 页面头部 */}
+        <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+          <div className="flex flex-col gap-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900 mb-2">Scripts</h1>
+                <p className="text-gray-600">管理和运行您的脚本</p>
+              </div>
+              <div className="flex gap-3">
+                <Button 
+                  variant="outline" 
+                  onClick={() => window.location.href = `/copy/${copy_id}`}
+                  className="flex items-center gap-2"
+                >
+                  ← 返回文案
+                </Button>
+                <Button 
+                  variant="destructive" 
+                  onClick={handleGenerateScripts}
+                  disabled={isGenerating}
+                  className="flex items-center gap-2"
+                >
+                  {isGenerating ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      生成中...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-4 h-4" />
+                      AI生成脚本
+                    </>
+                  )}
+                </Button>
+                <Button onClick={handleCreateScript} className="flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  新增脚本
+                </Button>
+              </div>
             </div>
-            <div className="flex gap-2">
-            <Button 
-              variant="outline" 
-              onClick={() => window.location.href = `/copy/${copy_id}`}
-            >
-              返回文案
-            </Button>
-            <Button 
-              variant="destructive" 
-              onClick={handleGenerateScripts}
-              disabled={isGenerating}
-            >
-              {isGenerating ? '生成中...' : '生成脚本'}
-            </Button>
-              <Button onClick={handleCreateScript}>新增脚本</Button>
+            
+            {/* 搜索和筛选区域 */}
+            <div className="flex flex-wrap gap-4">
+              <div className="relative flex-1 min-w-[300px]">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  placeholder="搜索脚本内容、对白或地点..."
+                  className="pl-10"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                <SelectTrigger className="w-[180px]">
+                  <Filter className="w-4 h-4 mr-2" />
+                  <SelectValue placeholder="选择场景" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">所有场景</SelectItem>
+                  {locations.map((location) => (
+                    <SelectItem key={location} value={location ?? ''}>
+                      {location ?? ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="选择状态" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">所有状态</SelectItem>
+                  <SelectItem value="completed">已完成</SelectItem>
+                  <SelectItem value="uncompleted">未完成</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-          </div>
-          <div className="flex gap-4">
-            <Input
-              placeholder="搜索脚本..."
-              className="max-w-sm"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="选择场景" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">所有场景</SelectItem>
-                {locations.map((location) => (
-                  <SelectItem key={location} value={location ?? ''}>
-                    {location ?? ''}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="选择状态" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">所有状态</SelectItem>
-              <SelectItem value="completed">已完成</SelectItem>
-              <SelectItem value="uncompleted">未完成</SelectItem>
-            </SelectContent>
-          </Select>
           </div>
         </div>
-        
-        <DragDropContext onDragEnd={handleDragEnd}>
-          <Droppable droppableId="scripts">
-            {(provided) => (
-              <div 
-                {...provided.droppableProps}
-                ref={provided.innerRef}
-                className="space-y-2 mt-4"
-              >
-                {filteredScripts.map((script, index) => (
-                  <Draggable key={script.id} draggableId={script.id} index={index}>
-                    {(provided) => (
-                      <div
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        className="flex items-center justify-between p-4 border rounded-lg"
-                      >
-                        <div className="flex flex-col gap-1 w-full">
-                          <div className="grid grid-cols-8 gap-4 items-center">
-                            <div className="col-span-1">
-                              {script.pxh && <p className="text-sm text-gray-600">镜号: {script.pxh}</p>}
-                            </div>
-                            <div className="col-span-1">
-                              {script.location && <p className="text-sm text-gray-600">地点: {script.location}</p>}
-                            </div>
-                            <div className="col-span-1">
-                              <h3 className={`text-sm font-semibold ${script.finished ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
-                                {script.plot}
-                              </h3>
-                            </div>
-                            <div className="col-span-3">
-                              <p 
-                                className={`text-sm cursor-pointer ${script.finished ? 'text-gray-400' : 'text-gray-600'}`}
-                              >
-                                内容：{script.content}
-                                <br/>
-                                对白：{script.caption}
-                              </p>
-                            </div>
-                            <div className="col-span-1 ">
-                              <div className="flex  gap-1">
-                                {script.shot_angle && <p className="text-sm text-gray-900">{script.shot_angle}</p>}
-                                {script.shot_move && <p className="text-sm text-gray-900">{script.shot_move}</p>}
-                                {script.shot_size && <p className="text-sm text-gray-900">{script.shot_size}</p>}
+
+        {/* 脚本列表区域 */}
+        <div className="bg-white rounded-lg shadow-sm border">
+          {loading ? (
+            <div className="flex items-center justify-center py-16">
+              <div className="flex items-center gap-3 text-gray-500">
+                <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
+                加载中...
+              </div>
+            </div>
+          ) : filteredScripts.length === 0 ? (
+            <EmptyState 
+              onCreateScript={handleCreateScript} 
+              isFiltered={searchQuery !== '' || selectedLocation !== 'all' || selectedStatus !== 'all'}
+            />
+          ) : (
+            <div className="p-6">
+              {/* 统计信息 */}
+              <div className="flex items-center justify-between mb-6 pb-4 border-b">
+                <div className="flex items-center gap-6 text-sm text-gray-600">
+                  <span>共 {filteredScripts.length} 个脚本</span>
+                  <span>已完成 {filteredScripts.filter(s => s.finished).length} 个</span>
+                  <span>未完成 {filteredScripts.filter(s => !s.finished).length} 个</span>
+                </div>
+              </div>
+
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <Droppable droppableId="scripts">
+                  {(provided) => (
+                    <div 
+                      {...provided.droppableProps}
+                      ref={provided.innerRef}
+                      className="space-y-4"
+                    >
+                      {filteredScripts.map((script, index) => (
+                        <Draggable key={script.id} draggableId={script.id} index={index}>
+                          {(provided, snapshot) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              {...provided.dragHandleProps}
+                              className={`
+                                group relative p-6 border rounded-lg transition-all duration-200
+                                ${snapshot.isDragging 
+                                  ? 'shadow-lg border-blue-300 bg-blue-50' 
+                                  : 'hover:shadow-md hover:border-gray-300 bg-white'
+                                }
+                                ${script.finished ? 'bg-gray-50' : ''}
+                              `}
+                            >
+                              {/* 拖拽指示器 */}
+                              <div className="absolute left-2 top-1/2 transform -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="w-1 h-8 bg-gray-300 rounded-full" />
+                              </div>
+
+                              <div className="ml-4">
+                                <div className="grid grid-cols-12 gap-4 items-start">
+                                  {/* 镜号 */}
+                                  <div className="col-span-1">
+                                    {script.pxh && (
+                                      <div className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                                        镜号: {script.pxh}
+                                      </div>
+                                    )}
+                                  </div>
+                                  
+                                  {/* 地点 */}
+                                  <div className="col-span-1">
+                                    {script.location && (
+                                      <div className="text-xs text-gray-600 bg-blue-50 px-2 py-1 rounded">
+                                        📍 {script.location}
+                                      </div>
+                                    )}
+                                  </div>
+                                  
+                                  {/* 情节 */}
+                                  <div className="col-span-2">
+                                    <h3 className={`text-sm font-semibold ${
+                                      script.finished ? 'text-gray-400 line-through' : 'text-gray-900'
+                                    }`}>
+                                      {script.plot}
+                                    </h3>
+                                  </div>
+                                  
+                                  {/* 内容和对白 */}
+                                  <div className="col-span-4">
+                                    <div className="space-y-2">
+                                      <div className={`text-sm ${
+                                        script.finished ? 'text-gray-400' : 'text-gray-700'
+                                      }`}>
+                                        <span className="font-medium">内容：</span>
+                                        <span className="line-clamp-2">{script.content}</span>
+                                      </div>
+                                      <div className={`text-sm ${
+                                        script.finished ? 'text-gray-400' : 'text-gray-700'
+                                      }`}>
+                                        <span className="font-medium">对白：</span>
+                                        <span className="line-clamp-2">{script.caption}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  {/* 拍摄参数 */}
+                                  <div className="col-span-2">
+                                    <div className="flex flex-wrap gap-1">
+                                      {script.shot_angle && (
+                                        <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                                          {script.shot_angle}
+                                        </span>
+                                      )}
+                                      {script.shot_move && (
+                                        <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                                          {script.shot_move}
+                                        </span>
+                                      )}
+                                      {script.shot_size && (
+                                        <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded">
+                                          {script.shot_size}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  
+                                  {/* 状态和操作 */}
+                                  <div className="col-span-2">
+                                    <div className="flex items-center justify-between">
+                                      <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+                                        script.finished 
+                                          ? 'bg-green-100 text-green-700' 
+                                          : 'bg-orange-100 text-orange-700'
+                                      }`}>
+                                        {script.finished ? '✓ 已完成' : '⏳ 未完成'}
+                                      </span>
+                                      
+                                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => handleEditScript(script)}
+                                          className="h-8 w-8 p-0"
+                                        >
+                                          ✏️
+                                        </Button>
+                                        <Button
+                                          variant={script.finished ? "default" : "ghost"}
+                                          size="sm"
+                                          onClick={() => handleCompleteScript(script)}
+                                          className="h-8 w-8 p-0"
+                                        >
+                                          {script.finished ? '↩️' : '✓'}
+                                        </Button>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => handleDeleteScript(script)}
+                                          className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                                        >
+                                          🗑️
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             </div>
-                            <div className="col-span-1">
-                              <p className={`text-sm font-medium ${script.finished ? 'text-green-600' : 'text-orange-600'}`}>
-                                {script.finished ? '已完成' : '未完成'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEditScript(script)}
-                          >
-                            编辑
-                          </Button>
-                          <Button
-                            variant={script.finished ? "default" : "outline"}
-                            size="sm"
-                            onClick={() => handleCompleteScript(script)}
-                          >
-                            {script.finished ? '已完成' : '完成'}
-                          </Button>
-                        <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleDeleteScript(script)}
-                        >
-                            删除
-                        </Button>
-                        
-                        </div>
-                      </div>
-                    )}
-                  </Draggable>
-                ))}
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </DragDropContext>
+                          )}
+                        </Draggable>
+                      ))}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            </div>
+          )}
+        </div>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent>

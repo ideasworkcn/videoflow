@@ -8,6 +8,7 @@ import "reveal.js/dist/reveal.css";
 import "reveal.js/plugin/highlight/zenburn.css";
 import "reveal.js/dist/theme/white.css";
 import dynamic from 'next/dynamic';
+import ErrorBoundary from '@/components/ErrorBoundary';
 const LazyRevealPresentation = React.lazy(() => import('../ppt'));
 import { RevealPresentationHandle } from '../ppt';
 import { Button } from "@/components/ui/button";
@@ -273,19 +274,22 @@ export default function PPTGenerationPage() {
     return <div className="flex justify-center items-center h-screen">未找到文案</div>;
   }
 
+  // 在return语句中包装LazyRevealPresentation
   return (
     <div className="flex flex-col md:flex-row max-h-screen w-full">
       <div className="flex-1 w-full md:w-4/5 bg-gray-100 p-6 overflow-hidden">
-        <div className={`w-full h-full aspect-w-16 aspect-h-9 rounded-lg    bg-slate-200 `} >
-        <Suspense fallback={<div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-      </div>}>
-        <LazyRevealPresentation
-          ref={revealRef}
-          content={pptContent}
-          onSlideChange={(index) => console.log('Current slide:', index)}
-        />
-      </Suspense>
+        <div className={`w-full h-full aspect-w-16 aspect-h-9 rounded-lg bg-slate-200`}>
+          <ErrorBoundary>
+            <Suspense fallback={<div className="flex justify-center items-center h-64">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+            </div>}>
+              <LazyRevealPresentation
+                ref={revealRef}
+                content={pptContent}
+                onSlideChange={(index) => console.log('Current slide:', index)}
+              />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </div>
 

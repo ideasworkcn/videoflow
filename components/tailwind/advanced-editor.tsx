@@ -249,7 +249,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
       <EditorRoot>
         <EditorContent
           initialContent={initialContent}
-          extensions={extensions}
+          extensions={extensions as any}
           className="relative  p-24 min-h-[500px] w-full max-w-screen-xl border-muted bg-background sm:mb-[calc(20vh)] sm:rounded-lg sm:border sm:shadow-lg"
           editorProps={{
             handleDOMEvents: {
