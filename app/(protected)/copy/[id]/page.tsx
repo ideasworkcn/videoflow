@@ -22,7 +22,42 @@ export default function CopyEditPage() {
       })
       
       if (!response.ok) {
-        throw new Error('Failed to fetch copy details')
+        if (response.status === 404) {
+          // 文案不存在，清理相关的 localStorage 缓存
+          localStorage.removeItem('novel-content')
+          localStorage.removeItem('html-content')
+          localStorage.removeItem('markdown')
+          
+          // 检查并清理 lastViewedCopy（仅当匹配当前文案ID时）
+          const lastViewed = localStorage.getItem('lastViewedCopy')
+          if (lastViewed) {
+            try {
+              const { copyId } = JSON.parse(lastViewed)
+              if (copyId === id) {
+                localStorage.removeItem('lastViewedCopy')
+              }
+            } catch (error) {
+              // 如果解析失败，直接清理
+              localStorage.removeItem('lastViewedCopy')
+            }
+          }
+          
+          toast({
+            title: '文案不存在',
+            description: '该文案可能已被删除，正在返回项目列表',
+            variant: 'destructive'
+          })
+          
+          router.push('/topics')
+          return
+        }
+        
+        if (response.status === 401) {
+          router.push('/login')
+          return
+        }
+        
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`)
       }
       
       const data = await response.json()
@@ -39,6 +74,11 @@ export default function CopyEditPage() {
         description: error instanceof Error ? error.message : '未知错误',
         variant: 'destructive'
       })
+      
+      // 如果是网络错误或其他错误，也重定向到安全页面
+      setTimeout(() => {
+        router.push('/topics')
+      }, 2000)
     } finally {
       setLoading(false)
     }
