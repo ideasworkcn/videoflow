@@ -165,6 +165,14 @@ model vms_user {
   subtitle_count_limit         Int?
   voicecode                    Int?
   last_password_change_request DateTime?
+  
+  // 新增套餐管理字段
+  plan_type                    String?   @default("free")
+  plan_start_date              DateTime?
+  plan_end_date                DateTime?
+  monthly_reset_date           DateTime?
+  storage_used                 Int?      @default(0)
+  storage_limit                Int?      @default(100)
 
   @@index([email, name])
 }

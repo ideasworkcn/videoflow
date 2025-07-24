@@ -147,15 +147,17 @@ export const AudioSelector = ({ open, onOpenChange }: AudioSelectorProps) => {
             bytes[i] = binaryString.charCodeAt(i);
           }
 
-          // Create Blob with proper MIME type
+          // 创建 Blob 时使用的是正确的音频 MIME 类型
           const blob = new Blob([bytes], { type: 'audio/mpeg' });
 
-          // Create download link with timestamp and additional info
+          // 创建时间戳
           const now = new Date();
           const timestamp = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}`;
+          
+          // 修改文件扩展名为 .mp3
           const link = document.createElement('a');
           link.href = URL.createObjectURL(blob);
-          link.download = `${timestamp}_${voice.name}_${voice.speed}x_audio.mp4`;
+          link.download = `${timestamp}_${voice.name}_${voice.speed}x_audio.mp3`; // 改为 .mp3
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);

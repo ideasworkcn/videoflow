@@ -6,6 +6,7 @@ interface UseCompletionOptions {
   id?: string;
   onResponse?: (response: Response) => void;
   onError?: (error: Error) => void;
+  onLimitReached?: (limitInfo: any) => void; // 新增限制回调
 }
 
 interface CompleteOptions {
@@ -33,6 +34,15 @@ export function useCompletion(options: UseCompletionOptions = {}) {
 
       if (options.onResponse) {
         options.onResponse(response);
+      }
+
+      // 处理 429 状态码
+      if (response.status === 429) {
+        const limitInfo = await response.json();
+        if (options.onLimitReached) {
+          options.onLimitReached(limitInfo);
+        }
+        return;
       }
 
       if (!response.ok) {
