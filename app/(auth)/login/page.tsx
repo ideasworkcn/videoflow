@@ -18,7 +18,6 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
-  // 在 handleSubmit 函数中添加重定向逻辑
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -40,7 +39,7 @@ export default function LoginPage() {
         
         // 获取重定向参数
         const urlParams = new URLSearchParams(window.location.search)
-        const redirectTo = urlParams.get('redirect') || '/dashboard'
+        const redirectTo = urlParams.get('redirect') || '/topics'  // 修改这里：从 '/dashboard' 改为 '/courses'
         
         toast({
           title: '登录成功',
