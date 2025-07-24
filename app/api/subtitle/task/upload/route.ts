@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/authUtils";
+import { checkStorageLimit, updateStorageUsage } from '@/lib/limitChecker';
 const COS = require('cos-nodejs-sdk-v5');
 
 const cos = new COS({
@@ -30,6 +31,22 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    const fileSizeBytes = buffer.length;
+
+    // 检查存储限制
+    const storageCheck = await checkStorageLimit(userid, fileSizeBytes);
+    if (!storageCheck.allowed) {
+      return NextResponse.json({
+        error: '存储空间不足',
+        details: {
+          currentUsage: storageCheck.currentUsage,
+          limit: storageCheck.limit,
+          planType: storageCheck.planType,
+          fileSize: Math.ceil(fileSizeBytes / (1024 * 1024))
+        }
+      }, { status: 413 });
+    }
+
     const timestamp = Date.now();
     const uniqueKey = `subtitles/${timestamp}_${file.name}`;
 
@@ -46,6 +63,9 @@ export async function POST(request: Request): Promise<NextResponse> {
         else resolve(data);
       });
     });
+
+    // 上传成功后更新用户存储使用量
+    await updateStorageUsage(userid, fileSizeBytes);
 
     // 生成5小时有效的URL
     const fileUrl = await new Promise<string>((resolve, reject) => {
@@ -64,6 +84,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({
       url: fileUrl,
       key: uniqueKey,
+      fileInfo: {
+        name: file.name,
+        size: fileSizeBytes,
+        sizeMB: Math.ceil(fileSizeBytes / (1024 * 1024))
+      },
       ...cosResult
     });
 

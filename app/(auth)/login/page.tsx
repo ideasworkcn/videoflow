@@ -18,6 +18,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
+  // 在 handleSubmit 函数中添加重定向逻辑
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -33,55 +34,26 @@ export default function LoginPage() {
       })
   
       const data = await response.json()
-      
-      if (!response.ok) {
-        const errorMessage = data.error || '登录失败，请检查您的凭证'
-        setError(errorMessage)
-        toast({
-          title: '登录失败',
-          description: errorMessage,
-          variant: 'destructive',
-        })
-        return
-      }
   
-      if (!data.token || !data.id || !data.email) {
-        const errorMessage = '登录响应数据不完整'
-        setError(errorMessage)
-        toast({
-          title: '登录失败',
-          description: errorMessage,
-          variant: 'destructive',
-        })
-        return
-      }
-  
-      try {
+      if (response.ok) {
         localStorage.setItem('token', data.token)
-        localStorage.setItem('userid', data.id)
-        localStorage.setItem('email', data.email)
-        localStorage.setItem('name', data.name)
         
-        window.location.href = '/topics'
-  
-      } catch (storageError) {
-        console.error('本地存储失败:', storageError)
-        const errorMessage = '无法保存登录信息，请检查浏览器设置'
-        setError(errorMessage)
+        // 获取重定向参数
+        const urlParams = new URLSearchParams(window.location.search)
+        const redirectTo = urlParams.get('redirect') || '/dashboard'
+        
         toast({
-          title: '登录失败',
-          description: errorMessage,
-          variant: 'destructive',
+          title: '登录成功',
+          description: '欢迎回来！',
         })
+        
+        // 重定向到原来要访问的页面或默认页面
+        router.push(redirectTo)
+      } else {
+        setError(data.error || '登录失败')
       }
-    } catch (err: any) {
-      const errorMessage = err.message || '网络错误，请检查网络连接后重试'
-      setError(errorMessage)
-      toast({
-        title: '登录失败',
-        description: errorMessage,
-        variant: 'destructive',
-      })
+    } catch (error) {
+      setError('网络错误，请稍后重试')
     } finally {
       setIsLoading(false)
     }

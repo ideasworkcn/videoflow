@@ -69,26 +69,38 @@ export default function SubtitlePage() {
   // 处理文件上传
   const handleFileUpload = async () => {
     if (!audioFile) return;
-
+  
     setIsProcessing(true);
     try {
       // 检查文件类型是否为音频
       if (!audioFile.type.startsWith('audio/')) {
         throw new Error('请上传有效的音频文件');
       }
-
+  
       const formData = new FormData();
       formData.append('file', audioFile);
-
+  
       const response = await fetch('/api/subtitle/task/upload', {
         method: 'POST',
         body: formData,
       });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
+  
+      if (response.status === 413) {
+        // 处理存储空间不足错误
+        const errorData = await response.json();
+        throw new Error(`存储空间不足：已使用 ${errorData.details?.currentUsage}MB / ${errorData.details?.limit}MB，当前套餐：${errorData.details?.planType}`);
       }
-
+  
+      if (!response.ok) {
+        // 尝试获取详细错误信息
+        try {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Upload failed');
+        } catch {
+          throw new Error('Upload failed');
+        }
+      }
+  
       const newSubtitle = await response.json();
       
       // 确保上传成功后再创建任务
@@ -125,7 +137,7 @@ export default function SubtitlePage() {
       toast({
         variant: "destructive",
         title: "上传失败",
-        description: "音频文件上传失败，请检查文件格式后重试",
+        description: error instanceof Error ? error.message : "音频文件上传失败，请检查文件格式后重试",
       });
     } finally {
       setIsProcessing(false);

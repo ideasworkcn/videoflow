@@ -18,10 +18,31 @@ export async function PUT(req: Request): Promise<Response> {
 
     const copies: VmsCopy[] = await req.json()
 
+    // 🔥 添加权限验证：检查所有文案是否属于当前用户
+    const copyIds = copies.map(copy => copy.id)
+    const existingCopies = await prisma.vms_copy.findMany({
+      where: {
+        id: { in: copyIds },
+        user_id: userid  // 确保只能操作自己的文案
+      },
+      select: { id: true }
+    })
+
+    // 检查是否所有文案都属于当前用户
+    if (existingCopies.length !== copies.length) {
+      return NextResponse.json(
+        { error: '无权修改他人文案' },
+        { status: 403 }
+      )
+    }
+
     // 批量更新文案的pxh
     const updatePromises = copies.map(async (copy) => {
       await prisma.vms_copy.update({
-        where: { id: copy.id },
+        where: { 
+          id: copy.id,
+          user_id: userid  // 双重保险
+        },
         data: {
           status: copy.status,
           pxh: copy.pxh

@@ -58,13 +58,26 @@ export async function POST(request: Request) {
 
     // Return success response with token and user data (without password)
     const { password: _, ...userWithoutPassword } = user
-    return NextResponse.json(
+    
+    // 创建响应
+    const response = NextResponse.json(
       { 
         ...userWithoutPassword,
         token 
       }, 
       { status: 200 }
     )
+    
+    // 设置cookie
+    response.cookies.set('token', token, {
+      httpOnly: false, // 改为false，让前端也能读取
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60, // 7天
+      path: '/'
+    })
+    
+    return response
 
   } catch (error) {
     console.error('Login error:', error)

@@ -1,46 +1,43 @@
 import prisma from '@/lib/prisma'
+import { readdir, stat } from 'fs/promises'
+import path from 'path'
+import { existsSync } from 'fs'
+import { PLAN_LIMITS, LimitType, PlanType } from '@/lib/planConfig'
 
-export type LimitType = 'ai_count' | 'voice_count' | 'copy_count' | 'topic_count' | 'script_count' | 'subtitle_count'
-export type PlanType = 'free' | 'basic' | 'pro' | 'enterprise'
-
-// 套餐配置
-export const PLAN_LIMITS = {
-  free: {
-    ai_count_limit: 10,
-    voice_count_limit: 5,
-    copy_count_limit: 3,
-    topic_count_limit: 2,
-    script_count_limit: 5,
-    subtitle_count_limit: 3,
-    storage_limit: 100, // MB
-  },
-  basic: {
-    ai_count_limit: 100,
-    voice_count_limit: 50,
-    copy_count_limit: 30,
-    topic_count_limit: 20,
-    script_count_limit: 50,
-    subtitle_count_limit: 30,
-    storage_limit: 1000, // MB
-  },
-  pro: {
-    ai_count_limit: 500,
-    voice_count_limit: 200,
-    copy_count_limit: 100,
-    topic_count_limit: 50,
-    script_count_limit: 200,
-    subtitle_count_limit: 100,
-    storage_limit: 5000, // MB
-  },
-  enterprise: {
-    ai_count_limit: -1, // 无限制
-    voice_count_limit: -1,
-    copy_count_limit: -1,
-    topic_count_limit: -1,
-    script_count_limit: -1,
-    subtitle_count_limit: -1,
-    storage_limit: -1,
+// 计算用户文件夹的实际存储使用量
+export async function calculateUserStorageUsage(userId: string): Promise<number> {
+  const userDir = path.join(process.cwd(), 'uploads', 'users', userId)
+  
+  if (!existsSync(userDir)) {
+    return 0
   }
+  
+  async function getDirectorySize(dirPath: string): Promise<number> {
+    let totalSize = 0
+    
+    try {
+      const items = await readdir(dirPath)
+      
+      for (const item of items) {
+        const itemPath = path.join(dirPath, item)
+        const stats = await stat(itemPath)
+        
+        if (stats.isDirectory()) {
+          totalSize += await getDirectorySize(itemPath)
+        } else {
+          totalSize += stats.size
+        }
+      }
+    } catch (error) {
+      console.error(`读取目录失败: ${dirPath}`, error)
+    }
+    
+    return totalSize
+  }
+  
+  const totalBytes = await getDirectorySize(userDir)
+  // 转换为 MB
+  return Math.ceil(totalBytes / (1024 * 1024))
 }
 
 export async function resetToFreeUser(userId: string) {
@@ -170,4 +167,68 @@ export async function upgradePlan(userId: string, planType: PlanType, durationMo
       )
     }
   })
+}
+
+// 新增存储检查函数
+// 修改 checkStorageLimit 函数
+export async function checkStorageLimit(
+  userId: string,
+  fileSizeBytes: number
+): Promise<{ allowed: boolean; currentUsage: number; limit: number; planType: string; remainingBytes: number }> {
+  const user = await prisma.vms_user.findUnique({
+    where: { id: userId },
+    select: {
+      plan_type: true,
+      plan_end_date: true
+    }
+  })
+
+  if (!user) {
+    throw new Error('用户不存在')
+  }
+
+  // 检查套餐是否过期
+  const now = new Date()
+  const isExpired = user.plan_end_date && user.plan_end_date < now
+  const currentPlan = isExpired ? 'free' : (user.plan_type || 'free')
+
+  const currentUsage = await calculateUserStorageUsage(userId)
+  
+  const currentUsageMB = await calculateUserStorageUsage(userId)
+  const currentUsageBytes = currentUsageMB * 1024 * 1024
+  
+  // 直接从配置文件获取存储限制，移除对user.storage_limit的依赖
+  const limitBytes = (PLAN_LIMITS[currentPlan as PlanType]?.storage_limit || 100) * 1024 * 1024 // 转换为字节
+  
+  // -1 表示无限制
+  const allowed = limitBytes === -1 || (currentUsageBytes + fileSizeBytes) <= limitBytes
+  const remainingBytes = limitBytes === -1 ? -1 : Math.max(0, limitBytes - currentUsageBytes)
+
+  return {
+    allowed,
+    currentUsage: currentUsageMB, // 返回MB
+    limit: limitBytes === -1 ? -1 : Math.ceil(limitBytes / (1024 * 1024)), // 返回MB
+    planType: currentPlan,
+    remainingBytes
+  }
+}
+
+// 更新用户存储使用量（现在只是一个占位函数，实际使用量通过文件系统计算）
+export async function updateStorageUsage(
+  userId: string,
+  fileSizeBytes: number
+) {
+  // 由于现在直接从文件系统计算存储使用量，这个函数可以保留为空
+  // 或者用于记录日志等其他用途
+  console.log(`用户 ${userId} 上传了 ${Math.ceil(fileSizeBytes / (1024 * 1024))} MB 的文件`)
+}
+
+// 减少用户存储使用量（现在只是一个占位函数，实际使用量通过文件系统计算）
+export async function decreaseStorageUsage(
+  userId: string,
+  fileSizeBytes: number
+) {
+  // 由于现在直接从文件系统计算存储使用量，这个函数可以保留为空
+  // 或者用于记录日志等其他用途
+  console.log(`用户 ${userId} 删除了 ${Math.ceil(fileSizeBytes / (1024 * 1024))} MB 的文件`)
 }

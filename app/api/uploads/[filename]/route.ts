@@ -3,9 +3,9 @@ import fs from 'fs'
 import path from 'path'
 import mime from 'mime'
 
-export async function GET(request: Request, { params }: { params: {  filename: string } }) {
+export async function GET(request: Request, { params }: { params: { filename: string } }) {
   try {
-    const {  filename } = params
+    const { filename } = params
     
     // 安全检查：防止路径遍历攻击
     if (filename.includes('..') || filename.includes('/')) {

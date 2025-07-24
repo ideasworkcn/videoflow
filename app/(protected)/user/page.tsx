@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/hooks/use-toast'
-import { User, Lock, Mail, Calendar } from 'lucide-react'
+import { User, Lock, Mail, Calendar, HardDrive } from 'lucide-react'
+import { Progress } from '@/components/ui/progress'
 
 export default function UserProfilePage() {
   const { toast } = useToast()
@@ -36,6 +37,15 @@ export default function UserProfilePage() {
     voice_count_limit: 0,
     subtitle_count: 0,
     subtitle_count_limit: 0
+  })
+  
+  // 新增存储信息状态
+  const [storageInfo, setStorageInfo] = useState({
+    storageUsed: 0,
+    storageLimit: 100,
+    usagePercentage: 0,
+    remainingMB: 100,
+    planType: 'free'
   })
 
   useEffect(() => {
@@ -76,7 +86,25 @@ export default function UserProfilePage() {
       }
     }
 
+    // 新增获取存储信息的函数
+    const fetchStorageInfo = async () => {
+      try {
+        const response = await fetch('/api/user/storage', {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        })
+        if (response.ok) {
+          const data = await response.json()
+          setStorageInfo(data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch storage info:', error)
+      }
+    }
+
     fetchUserData()
+    fetchStorageInfo()
   }, [])
 
   const [isUpdating, setIsUpdating] = useState(false)
@@ -248,7 +276,6 @@ export default function UserProfilePage() {
                   title="邮箱地址不可修改"
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-1">邮箱地址作为账户唯一标识，不可修改</p>
             </div>
             <div>
               <Label htmlFor="name">用户名</Label>
@@ -265,15 +292,7 @@ export default function UserProfilePage() {
               </div>
             </div>
           </div>
-          <div>
-            <Label>注册时间</Label>
-            <div className="flex items-center gap-2 mt-1">
-              <Calendar className="w-4 h-4 text-gray-400" />
-              <span className="text-sm text-gray-600">
-                {user.createdAt ? new Date(user.createdAt).toLocaleDateString('zh-CN') : '未知'}
-              </span>
-            </div>
-          </div>
+         
           {isEditing && (
             <div className="flex gap-2 pt-4">
               <Button onClick={handleUpdateProfile}>保存更改</Button>
@@ -364,6 +383,62 @@ export default function UserProfilePage() {
             </div>
           </CardContent>
         )}
+      </Card>
+
+      {/* 存储使用情况卡片 */}
+      <Card className="mb-8">
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center">
+              <HardDrive className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <CardTitle>存储使用情况</CardTitle>
+              <p className="text-sm text-gray-600">查看您的文件存储使用情况</p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium">已使用存储空间</span>
+              <span className="text-sm text-gray-600">
+                {storageInfo.storageUsed}MB / {storageInfo.storageLimit === -1 ? '无限制' : `${storageInfo.storageLimit}MB`}
+              </span>
+            </div>
+            
+            {storageInfo.storageLimit !== -1 && (
+              <>
+                <Progress 
+                  value={storageInfo.usagePercentage} 
+                  className="w-full h-2"
+                />
+                <div className="flex justify-between text-xs text-gray-500">
+                  <span>使用率: {storageInfo.usagePercentage}%</span>
+                  <span>剩余: {storageInfo.remainingMB}MB</span>
+                </div>
+              </>
+            )}
+            
+            <div className="flex items-center justify-between pt-2 border-t">
+              <span className="text-sm font-medium">当前套餐</span>
+              <span className="text-sm px-2 py-1 bg-blue-100 text-blue-800 rounded-full capitalize">
+                {storageInfo.planType}
+              </span>
+            </div>
+            
+            {storageInfo.usagePercentage > 80 && storageInfo.storageLimit !== -1 && (
+              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 bg-yellow-500 rounded-full flex-shrink-0"></div>
+                  <p className="text-sm text-yellow-800">
+                    存储空间即将用完，建议清理不需要的文件或升级套餐
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
       </Card>
 
       {/* 使用统计 */}

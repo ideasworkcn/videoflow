@@ -57,7 +57,7 @@ const tiptapImage = TiptapImage.extend({
     ];
   },
 }).configure({
-  allowBase64: true,
+  allowBase64: false,  // 禁用base64，强制使用上传功能
   HTMLAttributes: {
     class: cx("rounded-lg border border-muted"),
   },

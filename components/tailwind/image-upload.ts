@@ -5,16 +5,21 @@ const onUpload = (file: File) => {
   console.log("File name:", file.name);
   console.log("File type:", file.type);
   console.log("File size:", file.size);
-  // const promise = fetch("/api/upload"  原先接口为 oss
-  const safeFilename = file.name.replace(/[^\x00-\x7F]/g, '').replace(/\s+/g, '_'); // 只保留 ASCII 字符并将空格替换为下划线
-  console.log(safeFilename); // 输出：2025-03-12_12.43.00.png
+  
+  const safeFilename = file.name.replace(/[^\x00-\x7F]/g, '').replace(/\s+/g, '_');
+  console.log(safeFilename);
 
   console.log("Attempting to call fetch...");
+  
+  // 获取token
+  const token = localStorage.getItem('token');
+  
   const promise = fetch("/api/upload/local-img", {
     method: "POST",
     headers: {
       "content-type": file?.type || "application/octet-stream",
       "x-vercel-filename": safeFilename || "image.png",
+      "Authorization": `Bearer ${token}`, // 添加Authorization头部
     },
     body: file,
   }).catch((error) => {
@@ -36,13 +41,21 @@ const onUpload = (file: File) => {
           image.onload = () => {
             resolve(url);
           };
-          // No blob store configured
         } else if (res.status === 401) {
           resolve(file);
           throw new Error("`BLOB_READ_WRITE_TOKEN` environment variable not found, reading image locally instead.");
-          // Unknown error
+        } else if (res.status === 413) {
+          // 处理存储空间不足错误
+          const errorData = await res.json();
+          throw new Error(`存储空间不足：已使用 ${errorData.details?.currentUsage}MB / ${errorData.details?.limit}MB`);
         } else {
-          throw new Error("Error uploading image. Please try again.");
+          // 尝试获取详细错误信息
+          try {
+            const errorData = await res.json();
+            throw new Error(errorData.error || "Error uploading image. Please try again.");
+          } catch {
+            throw new Error("Error uploading image. Please try again.");
+          }
         }
       }),
       {

@@ -122,3 +122,74 @@ export interface VmsAsr {
   task_id?: bigint;
   userid?: string;
 }
+
+
+export interface VmsCourse {
+  id: string;
+  title: string;
+  description?: string;
+  cover_image?: string;
+  access_token: string;
+  access_password?: string;
+  is_public: boolean;
+  max_participants?: number;
+  start_time?: Date;
+  end_time?: Date;
+  view_count: number;
+  participant_count: number;
+  status: string;
+  user_id: string;
+  created_at: Date;
+  updated_at: Date;
+  sections?: VmsCourseSection[];
+  participants?: VmsCourseParticipant[];
+  access_logs?: VmsCourseAccess[];
+}
+
+export interface VmsCourseSection {
+  id: string;
+  course_id: string;
+  title: string;
+  content?: string;
+  order: number;
+  source_copy_id?: string;
+  source_copy?: VmsCopy;
+  is_published: boolean;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface VmsCourseParticipant {
+  id: string;
+  course_id: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  student_id?: string;
+  employee_id?: string;
+  organization?: string;
+  department?: string;
+  position?: string;
+  ip_address?: string;
+  user_agent?: string;
+  referrer?: string;
+  session_id?: string;
+  progress: number;
+  last_accessed?: Date;
+  status: string;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface VmsCourseAccess {
+  id: string;
+  course_id: string;
+  participant_id?: string;
+  ip_address?: string;
+  user_agent?: string;
+  referrer?: string;
+  session_id?: string;
+  duration?: number;
+  pages_viewed: number;
+  accessed_at: Date;
+}
