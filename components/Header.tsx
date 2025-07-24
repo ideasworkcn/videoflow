@@ -22,6 +22,7 @@ const navigation = [
   { href: '/notion', label: '文案' },
   { href: '/progress', label: '进度' },
   { href: '/music', label: '音乐' },
+  { href: '/courses', label: '课程' },
   { href: '/read', label: '提词' },
   { href: '/cover', label: '封面' },
 ]

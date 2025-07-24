@@ -3,21 +3,15 @@ import { VmsCopy } from '@/types/Model'
 import prisma from '@/lib/prisma'
 import { getUser } from '@/lib/authUtils'
 
-// GET all copies for a topic
+// GET all copies for a topic or all user copies
 export async function GET(
   request: Request,
-  { params }: { params: { topic_id: string } }
+  { params }: { params: { topic_id?: string } }
 ): Promise<Response> {
   try {
     const { searchParams } = new URL(request.url)
-    const topicId = searchParams.get('topic_id') || params.topic_id
+    const topicId = searchParams.get('topic_id') || params?.topic_id
     
-    if (!topicId) {
-      return NextResponse.json(
-        { error: 'Topic ID is required' },
-        { status: 400 }
-      )
-    }
     const userid = await getUser(request)
     if (!userid) {
       return NextResponse.json(
@@ -29,11 +23,18 @@ export async function GET(
       return userid
     }
 
+    // 构建查询条件
+    const whereCondition: any = {
+      user_id: userid
+    }
+    
+    // 如果提供了 topic_id，则按项目筛选
+    if (topicId) {
+      whereCondition.topic_id = topicId
+    }
+
     const topicCopies = await prisma.vms_copy.findMany({
-      where: {
-        topic_id: topicId,
-        user_id:userid
-      },
+      where: whereCondition,
       select: {
         id: true,
         topic_id: true,
@@ -43,7 +44,9 @@ export async function GET(
         script_num: true,
         finished_script_num: true,
         cjsj: true,
-        pxh: true
+        pxh: true,
+        content: true,
+        topic_name: true
       },
       orderBy: {
         pxh: 'asc'
@@ -52,6 +55,7 @@ export async function GET(
     
     return NextResponse.json(topicCopies, { status: 200 })
   } catch (error) {
+    console.error('Failed to fetch copies:', error)
     return NextResponse.json(
       { error: 'Failed to fetch copies' },
       { status: 500 }

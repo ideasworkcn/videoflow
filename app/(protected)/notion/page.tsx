@@ -6,23 +6,10 @@ import { VmsCopy } from '@/types/Model'
 import TailwindAdvancedEditor from "@/components/tailwind/advanced-editor"
 import { toast } from '@/hooks/use-toast'
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import NotionSidebar from '@/components/notion/NotionSidebar';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink,BreadcrumbSeparator,BreadcrumbList } from "@/components/ui/breadcrumb";
-import { MoreVertical, Plus, Trash, Search, Share, Folder, FolderOpen,Slash } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
+import { Slash } from 'lucide-react';
 
 interface Copy {
   id: string;
@@ -97,6 +84,16 @@ export default function Page() {
     const [loading, setLoading] = useState(true);
 
     const fetchCopy = async (id: String, topicId?: string) => {
+      // 添加安全检查：确保要获取的文案在当前topics中存在
+      const copyExists = topics.some(topic => 
+        topic.copies.some(copy => copy.id === id)
+      );
+      
+      if (!copyExists) {
+        console.warn(`Copy ${id} not found in current topics, skipping fetch`);
+        return;
+      }
+      
       setCopyLoading(true)
       try {
         const token = localStorage.getItem('token')
@@ -134,9 +131,25 @@ export default function Page() {
         })
       } catch (error) {
         console.error('Error fetching copy:', error)
+        // 如果获取失败，清理相关的localStorage缓存
+        const lastViewed = localStorage.getItem('lastViewedCopy');
+        if (lastViewed) {
+          try {
+            const { copyId } = JSON.parse(lastViewed);
+            if (copyId === id) {
+              localStorage.removeItem('lastViewedCopy');
+              localStorage.removeItem('novel-content');
+              localStorage.removeItem('html-content');
+              localStorage.removeItem('markdown');
+            }
+          } catch (parseError) {
+            localStorage.removeItem('lastViewedCopy');
+          }
+        }
+        
         toast({
-          title: '数据获取失败',
-          description: error instanceof Error ? error.message : '未知错误',
+          title: '获取文案失败',
+          description: '该文案可能已被删除',
           variant: 'destructive'
         })
       } finally {
@@ -232,8 +245,25 @@ export default function Page() {
         // 从 localStorage 获取上次查看的内容
         const lastViewed = localStorage.getItem('lastViewedCopy');
         if (lastViewed) {
-          const { topicId, copyId } = JSON.parse(lastViewed);
-          fetchCopy(copyId, topicId);
+          try {
+            const { topicId, copyId } = JSON.parse(lastViewed);
+            
+            // 验证文案是否还存在于当前列表中
+            const copyExists = data.some((topic: Topic) => 
+              topic.id === topicId && topic.copies.some((copy: Copy) => copy.id === copyId)
+            );
+            
+            if (copyExists) {
+              fetchCopy(copyId, topicId);
+            } else {
+              // 文案不存在，清理过期的缓存
+              localStorage.removeItem('lastViewedCopy');
+              // 不加载任何文案，让用户手动选择
+            }
+          } catch (error) {
+            // JSON 解析失败，清理缓存
+            localStorage.removeItem('lastViewedCopy');
+          }
         } else if (data.length > 0 && data[0].copies.length > 0) {
           // 如果没有上次查看记录，则显示第一个文案
           fetchCopy(data[0].copies[0].id, data[0].id);
@@ -337,38 +367,91 @@ export default function Page() {
   const handleCopyAction = async (action: string, copyId: string) => {
     switch(action) {
       case 'delete':
-        // 二次确认
         const confirmed = window.confirm('确定要删除吗？');
         if(confirmed){
-          // 调用接口
           const token = localStorage.getItem('token');
-          const response =await fetch(`/api/copy/${copyId}`, {
-            method: 'DELETE',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            }
-          });
-          if (!response.ok) {
-            throw new Error('删除失败');
+          
+          // 立即检查并清理当前显示的文案（在API调用前）
+          const isCurrentCopy = copy && copy.id === copyId;
+          if (isCurrentCopy) {
+            setCopy(undefined); // 清空当前文案状态
+            setSelectedItem(null); // 清空选中状态
+            setCopyLoading(false); // 停止加载状态
           }
-          toast({
-            title: '删除成功',
-            description: '文案已成功删除',
-          })
-
-          setTopics(prev => prev.map(topic => ({
-            ...topic,
-            copies: topic.copies.filter(c => c.id !== copyId)
-          })));
-        }else{
-          toast({
-            title: '删除取消',
-            description: '已取消删除',
-          })
+          
+          // 立即清理localStorage中的相关缓存（在API调用前）
+          const lastViewed = localStorage.getItem('lastViewedCopy');
+          if (lastViewed) {
+            try {
+              const { copyId: lastCopyId } = JSON.parse(lastViewed);
+              if (lastCopyId === copyId) {
+                localStorage.removeItem('lastViewedCopy');
+                localStorage.removeItem('novel-content');
+                localStorage.removeItem('html-content');
+                localStorage.removeItem('markdown');
+              }
+            } catch (error) {
+              // 如果解析失败，清理所有相关缓存
+              localStorage.removeItem('lastViewedCopy');
+              localStorage.removeItem('novel-content');
+              localStorage.removeItem('html-content');
+              localStorage.removeItem('markdown');
+            }
+          }
+          
+          try {
+            const response = await fetch(`/api/copy/${copyId}`, {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              }
+            });
+            
+            if (!response.ok) {
+              throw new Error('删除失败');
+            }
+            
+            // 更新topics状态
+            setTopics(prev => {
+              const newTopics = prev.map(topic => ({
+                ...topic,
+                copies: topic.copies.filter(c => c.id !== copyId)
+              }));
+              
+              // 检查删除后是否还有文案存在
+              const hasAnyCopies = newTopics.some(topic => topic.copies.length > 0);
+              
+              // 如果删除的是当前文案且还有其他文案，选择第一个可用的文案
+              if (isCurrentCopy && hasAnyCopies) {
+                // 使用setTimeout确保状态更新完成后再选择新文案
+                setTimeout(() => {
+                  for (const topic of newTopics) {
+                    if (topic.copies.length > 0) {
+                      fetchCopy(topic.copies[0].id, topic.id);
+                      break;
+                    }
+                  }
+                }, 100);
+              }
+              
+              return newTopics;
+            });
+            
+            toast({
+              title: '删除成功',
+              description: '文案已成功删除',
+            });
+          } catch (error) {
+            // 如果删除失败，恢复状态（如果之前清理了的话）
+            console.error('删除失败:', error);
+            toast({
+              title: '删除失败',
+              description: '请稍后重试',
+              variant: 'destructive'
+            });
+          }
         }
-
-
         break;
       case 'duplicate':
         // Implement duplicate logic
@@ -575,245 +658,26 @@ const updateTopicsPxh = async (topics: Topic[]) => {
     
   };
 
-  
-
-// 添加骨架屏组件
-const TopicSkeleton = () => (
-  <div className="space-y-4">
-    {[1, 2, 3].map((i) => (
-      <div key={i} className="space-y-2">
-        <div className="flex items-center justify-between p-2">
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-4 w-4" />
-            <Skeleton className="h-4 w-24" />
-          </div>
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-4 w-4" />
-            <Skeleton className="h-4 w-4" />
-          </div>
-        </div>
-        <div className="pl-4 space-y-2">
-          {[1, 2].map((j) => (
-            <div key={j} className="flex items-center justify-between p-2">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-4 w-4" />
-            </div>
-          ))}
-        </div>
-      </div>
-    ))}
-  </div>
-);
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="flex h-screen">
-        <div className="w-64 bg-gray-100 p-4 flex flex-col">
-        <div className="flex items-center gap-2 mb-2">
-          <Dialog open={searchDialogOpen} onOpenChange={setSearchDialogOpen}>
-            <DialogTrigger asChild>
-              <div className="flex items-center gap-2 w-full cursor-pointer hover:bg-gray-200 p-2 rounded transition-colors duration-200">
-                <Search className="h-4 w-4 text-gray-500" />
-                <span className="text-gray-500 text-sm font-medium">搜索文案...</span>
-              </div>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle className="text-lg font-semibold">搜索文案</DialogTitle>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    className="pl-10 pr-4 py-2 w-full border border-gray-200 rounded-md focus:ring-2 focus:ring-rose-500 focus:border-transparent"
-                    placeholder="输入关键词搜索..."
-                    value={searchTerm}
-                    onChange={(e) => handleSearch(e.target.value)}
-                    autoFocus
-                  />
-                </div>
-                <div className="max-h-[300px] overflow-y-auto rounded-md">
-                  {searchResults.map(({ topic, copy }) => (
-                    <div
-                      key={copy.id}
-                      className="flex flex-col gap-1.5 p-3 hover:bg-gray-50 cursor-pointer rounded-md transition-colors duration-200 border-b border-gray-100 last:border-0"
-                      onClick={() => {
-                        handleCopyClick({ stopPropagation: () => {} } as React.MouseEvent, topic.id, copy.id);
-                        setSearchDialogOpen(false);
-                        setSearchTerm('');
-                        setSearchResults([]);
-                      }}
-                    >
-                      <div className="font-medium text-gray-900">{copy.title}</div>
-                      <div className="text-sm text-gray-500 flex items-center gap-2">
-                        <Folder className="h-3.5 w-3.5" />
-                        {topic.name}
-                      </div>
-                    </div>
-                  ))}
-                  {searchTerm && searchResults.length === 0 && (
-                    <div className="text-center text-gray-500 py-8 bg-gray-50 rounded-md">
-                      <Search className="h-6 w-6 mx-auto mb-2 text-gray-400" />
-                      未找到相关文案
-                    </div>
-                  )}
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-
-          <div className="flex justify-between my-4">
-            <h2 className="text-lg font-semibold">项目文案管理</h2>
-            {/* <button 
-              className="btn-primary text-sm"
-              onClick={() => handleTopicAction('addTopic', '')}
-            >
-              <Plus className="h-4 w-4" />
-            </button> */}
-          </div>
-
-                    
-          <div className="flex-1 overflow-y-auto">
-            {loading ? (
-              <TopicSkeleton />
-            ) : (
-            <Droppable droppableId="topics" type="TOPIC">
-              {(provided) => (
-                <div {...provided.droppableProps} ref={provided.innerRef}>
-                  {topics.map((topic, index) => (
-                    <Draggable key={topic.id} draggableId={topic.id} index={index}>
-                      {(provided) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                        >
-                          <div 
-                          className={`flex items-center justify-between p-2 hover:bg-gray-200 rounded cursor-pointer relative ${
-                            selectedItem?.type === 'topic' && selectedItem.topicId === topic.id ? 'bg-gray-200' : ''
-                          }`}
-                            onClick={(e) => handleTopicClick(e,topic.id)}
-                            {...provided.dragHandleProps}
-                          >
-                            <div className="flex items-center gap-2">
-                            {expandedTopics[topic.id] ? (
-                                <FolderOpen className="h-4 w-4"  />
-                              ) : (
-                                <Folder className="h-4 w-4" />
-                              )}
-                              <span className='truncate max-w-[160px]'>{topic.name}</span>
-                             
-                            </div>
-
-                            <div className="flex items-center gap-2 absolute right-2 ">
-                              {/* <DropdownMenu>
-                                <DropdownMenuTrigger>
-                                  <MoreVertical className="h-4 w-4" />
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                  <DropdownMenuItem onClick={() => handleTopicAction('rename', topic.id)}>
-                                    <span>重命名</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleTopicAction('duplicate', topic.id)}>
-                                    <Copy className="mr-2 h-4 w-4" />
-                                    <span>复制</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleTopicAction('delete', topic.id)}>
-                                    <Trash className="mr-2 h-4 w-4" />
-                                    <span>删除</span>
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu> */}
-                              <span 
-                                className='cursor-pointer'
-                                onClick={(e) => {
-                                e.stopPropagation();
-                                handleTopicAction('addCopy', topic.id)
-                                }}
-                            >
-                                <Plus className="h-4 w-4" />
-                            </span>
-                            </div>
-                            
-                          </div>
-                          
-                          {expandedTopics[topic.id] && (
-                            <Droppable droppableId={topic.id} type="COPY">
-                              {(provided) => (
-                                <div
-                                  className="pl-4"
-                                  {...provided.droppableProps}
-                                  ref={provided.innerRef}
-                                >
-                                  {topic.copies.length === 0 && (
-                                    <div className="text-sm text-gray-400 py-2">
-                                      将文案拖拽到此处
-                                    </div>
-                                  )}
-                                  {topic.copies.map((copy, index) => (
-                                    <Draggable key={copy.id} draggableId={copy.id} index={index}>
-                                      {(provided) => (
-                                        <div
-                                          ref={provided.innerRef}
-                                          {...provided.draggableProps}
-                                          className={`p-2 hover:bg-gray-200 rounded cursor-pointer flex items-center justify-between group
-                                            ${
-                                              selectedItem?.type === 'copy' && selectedItem.copyId === copy.id 
-                                              ? 'bg-gray-200 ' 
-                                              : ''
-                                            }`}
-                                          {...provided.dragHandleProps}
-                                          onClick={(e) => handleCopyClick(e, topic.id, copy.id)}
-                                        >
-                                           <div className='truncate max-w-[180px]'>
-                                            {copy.title}
-                                          </div>
-                                          <div className='opacity-0 group-hover:opacity-100 transition-opacity'>
-                                          <DropdownMenu>
-                                            <DropdownMenuTrigger>
-                                              <MoreVertical className="h-4 w-4" />
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent>
-                                              {/* <DropdownMenuItem onClick={() => handleCopyAction('rename', copy.id)}>
-                                                <span>重命名</span>
-                                              </DropdownMenuItem>
-                                              <DropdownMenuItem onClick={() => handleCopyAction('duplicate', copy.id)}>
-                                                <Copy className="mr-2 h-4 w-4" />
-                                                <span>复制</span>
-                                              </DropdownMenuItem>
-                                              <DropdownMenuItem onClick={() => handleCopyAction('share', copy.id)}>
-                                                <Share className="mr-2 h-4 w-4" />
-                                                <span>分享</span>
-                                              </DropdownMenuItem> */}
-                                              <DropdownMenuItem onClick={() => handleCopyAction('delete', copy.id)}>
-                                                <Trash className="mr-2 h-4 w-4" />
-                                                <span>删除</span>
-                                              </DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                          </DropdownMenu>
-                                          </div>
-                                        </div>
-                                      )}
-                                    </Draggable>
-                                  ))}
-                                  {provided.placeholder}
-                                </div>
-                              )}
-                            </Droppable>
-                          )}
-                        </div>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-            )}
-          </div>
-       
-        </div>
+         <NotionSidebar
+          searchDialogOpen={searchDialogOpen}
+          setSearchDialogOpen={setSearchDialogOpen}
+          searchTerm={searchTerm}
+          searchResults={searchResults}
+          handleSearch={handleSearch}
+          topics={topics}
+          loading={loading}
+          expandedTopics={expandedTopics}
+          selectedItem={selectedItem}
+          handleTopicClick={handleTopicClick}
+          handleCopyClick={handleCopyClick}
+          handleTopicAction={handleTopicAction}
+          handleCopyAction={handleCopyAction}
+          onDragEnd={onDragEnd}
+        />
         
            {/* 右侧内容区域 */}
         <div className="flex-1 p-8 h-screen overflow-y-auto">
@@ -858,13 +722,26 @@ const TopicSkeleton = () => (
               <div className="flex justify-start items-center h-64">
                 {/* <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div> */}
               </div>
-            ) : (
+            ) : copy ? (
               <div className="flex justify-start w-full">
                 <TailwindAdvancedEditor 
                   key={copy?.id} // 添加 key 属性
                   copy={copy}
                   saveCopy={saveCopy}
                 />
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-64 text-center">
+                <div className="mb-4">
+                  <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">暂无文案</h3>
+                <p className="text-gray-500 mb-4">请从左侧选择一个文案进行编辑，或创建新的文案</p>
+                <div className="text-sm text-gray-400">
+                  <p>💡 提示：点击项目旁的 "+" 按钮可以创建新文案</p>
+                </div>
               </div>
             )}
           </div>

@@ -34,7 +34,7 @@ import { slashCommand, suggestionItems } from "./slash-command";
 import { VmsCopy } from "@/types/Model";
 import { useRouter } from 'next/navigation'
 import { AudioSelector } from "./selectors/audio-selector";
-import { Save, FileText, Presentation, Share2, Sparkles } from "lucide-react";
+import { Save, FileText, Presentation, Share2, Sparkles,Download } from "lucide-react";
 
 const hljs = require('highlight.js');
 const markdownExtension = MarkdownExtension.configure({
@@ -250,6 +250,23 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
       
       {/* 操作按钮组 */}
       <div className="flex absolute right-5 top-5 z-10 mb-5 gap-2">
+        <Button 
+          variant="outline" 
+          size="sm"
+          className={cn(
+            "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
+            "bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/50 dark:to-emerald-950/50",
+            "border-green-200 dark:border-green-800/50 text-green-700 dark:text-green-300",
+            "hover:from-green-100 hover:to-emerald-100 dark:hover:from-green-900/70 dark:hover:to-emerald-900/70",
+            "hover:border-green-300 dark:hover:border-green-700 hover:shadow-lg hover:shadow-green-200/25 dark:hover:shadow-green-900/25",
+            "hover:scale-105 active:scale-95"
+          )}
+          onClick={handleExport}
+        >
+          <Download className="w-4 h-4 mr-1.5" />
+          <span className="font-semibold">导出MD</span>
+        </Button>
+        
         <Button 
           variant="outline" 
           size="sm"
