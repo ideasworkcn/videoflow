@@ -50,6 +50,9 @@ export async function resetToFreeUser(userId: string) {
     data: {
       plan_type: 'free',
       plan_end_date: null,
+      // 添加清除vip相关字段
+      vip_type: null,
+      vip_end_time: null,
       ...Object.fromEntries(
         Object.entries(freeLimits).map(([key, value]) => [key, value])
       )
@@ -159,6 +162,9 @@ export async function upgradePlan(userId: string, planType: PlanType, durationMo
       plan_type: planType,
       plan_start_date: now,
       plan_end_date: endDate,
+      // 添加vip相关字段
+      vip_type: planType === 'free' ? null : planType,
+      vip_end_time: planType === 'free' ? null : endDate,
       ...Object.fromEntries(
         Object.entries(planLimits).map(([key, value]) => [key, value])
       )
