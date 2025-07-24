@@ -1,7 +1,9 @@
 "use client"
 import React from 'react';
-import { Check } from 'lucide-react';
+import { Check, Star } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 export default function Pricing() {
   const router = useRouter();
@@ -76,78 +78,90 @@ export default function Pricing() {
   };
 
   return (
-    <div className="bg-white container mx-auto">
-      <div className="relative">
-        <div className="relative max-w-2xl mx-auto py-20  lg:max-w-7xl lg:py-20 ">
-          <div className="relative text-center">
-            <h1 className="text-3xl font-extrabold text-gray-900 sm:text-5xl sm:leading-none sm:tracking-tight lg:text-6xl">
-              选择合适您的会员计划
-            </h1>
-            <p className="mt-6 mx-auto max-w-2xl text-xl text-gray-500">
-              根据个人需求选择合适的会员计划，享受最优质的服务。
-            </p>
+    <section className="bg-gradient-to-b from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 py-24">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="text-center mb-20">
+          <div className="inline-flex items-center px-4 py-2 rounded-full bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 mb-6">
+            <span className="text-sm font-medium text-green-700 dark:text-green-300">💰 会员计划</span>
           </div>
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+            选择合适您的
+            <br />
+            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              会员计划
+            </span>
+          </h2>
+          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            根据个人需求选择合适的会员计划，享受最优质的服务
+          </p>
         </div>
-      </div>
 
-      <main>
-        <section className="relative" aria-labelledby="pricing-heading">
-          <h2 id="pricing-heading" className="sr-only">Pricing</h2>
-          <div className="max-w-2xl mx-auto px-4 space-y-12 sm:px-6 lg:max-w-7xl lg:space-y-0 lg:px-8 lg:grid lg:grid-cols-3 lg:gap-x-8">
-            {pricing.tiers.map((tier) => (
-              <div
-                key={tier.title}
-                className="relative p-8 bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col hover:shadow-lg"
-              >
-                <div className="flex-1">
-                  <h3 className="text-xl font-semibold text-gray-900">
-                    {tier.title}
-                  </h3>
-                  {tier.mostPopular && (
-                    <p className="absolute top-0 py-1.5 px-4 bg-rose-500 rounded-full text-xs font-semibold uppercase tracking-wide text-white transform -translate-y-1/2">
-                      最受欢迎
-                    </p>
-                  )}
-                  <p className="mt-4 flex items-baseline text-gray-900">
-                    <span className="text-5xl font-extrabold tracking-tight">
+        {/* Pricing Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {pricing.tiers.map((tier, index) => (
+            <Card
+              key={tier.title}
+              className={`relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden ${
+                tier.mostPopular ? 'ring-2 ring-blue-500 scale-105' : 'hover:-translate-y-2'
+              }`}
+            >
+              {tier.mostPopular && (
+                <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center py-2 text-sm font-semibold">
+                  <Star className="inline w-4 h-4 mr-1" />
+                  最受欢迎
+                </div>
+              )}
+              
+              <CardHeader className={`text-center space-y-4 ${tier.mostPopular ? 'pt-12' : 'pt-8'}`}>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {tier.title}
+                </h3>
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-center space-x-2">
+                    <span className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                       ￥{tier.nowPrice}
                     </span>
-                    <span className="text-xl font-extrabold tracking-tight line-through text-gray-400">
-                      ￥{tier.price}
-                    </span>
-                    <span className="ml-1 text-xl font-semibold">
+                    {tier.price > 0 && (
+                      <span className="text-xl text-gray-400 line-through">
+                        ￥{tier.price}
+                      </span>
+                    )}
+                    <span className="text-xl font-semibold text-gray-600 dark:text-gray-300">
                       {tier.frequency}
                     </span>
-                  </p>
-                  <p className="mt-6 text-gray-500">{tier.description}</p>
-
-                  <ul role="list" className="mt-6 space-y-6">
-                    {tier.features.map((feature) => (
-                      <li key={feature} className="flex">
-                        <Check className="flex-shrink-0 w-6 h-6 text-rose-500" aria-hidden="true" />
-                        <span className="ml-3 text-gray-500">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  </div>
+                  <p className="text-gray-600 dark:text-gray-300">{tier.description}</p>
                 </div>
+              </CardHeader>
 
-                <button
+              <CardContent className="space-y-6">
+                <ul className="space-y-4">
+                  {tier.features.map((feature, featureIndex) => (
+                    <li key={featureIndex} className="flex items-center space-x-3">
+                      <div className="flex-shrink-0 w-5 h-5 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                        <Check className="w-3 h-3 text-white" />
+                      </div>
+                      <span className="text-gray-700 dark:text-gray-300">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Button
                   onClick={() => handleBuy(tier.cta)}
-                  className={`mt-8 block w-full py-3 px-6 border border-transparent rounded-md text-center font-medium ${
+                  className={`w-full h-12 font-semibold transition-all duration-200 ${
                     tier.mostPopular
-                      ? 'bg-rose-500 text-white hover:bg-rose-600'
-                      : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg hover:shadow-xl'
+                      : 'bg-slate-100 dark:bg-slate-700 text-gray-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-600'
                   }`}
                 >
                   {tier.cta}
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <div className="py-12">&nbsp;</div>
-      </main>
-    </div>
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

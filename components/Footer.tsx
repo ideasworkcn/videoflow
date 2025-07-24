@@ -1,4 +1,6 @@
 import React from 'react';
+import { Separator } from '@/components/ui/separator';
+import { ExternalLink } from 'lucide-react';
 
 interface FooterNavigation {
   main: {
@@ -10,7 +12,7 @@ interface FooterNavigation {
 const footerNavigation: FooterNavigation = {
   main: [
     {
-      name: "Bilibli",
+      name: "Bilibili",
       href: "https://space.bilibili.com/28249524?spm_id_from=333.1007.0.0",
     },
     { name: "知乎", href: "https://www.zhihu.com/people/wang-qing-gang-41" },
@@ -33,39 +35,62 @@ const beian = [
 
 export default function Footer() {
   return (
-    <footer className="mt-12 bg-neutral-800">
-      <div className="mx-auto max-w-md py-8 px-4 overflow-hidden sm:max-w-3xl sm:px-6 lg:max-w-7xl lg:px-8">
-        <nav className="-mx-3 -my-2 flex flex-wrap justify-center" aria-label="Footer">
+    <footer className="relative bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 border-t border-slate-200/50 dark:border-slate-800/50">
+      {/* 背景装饰 */}
+      <div className="absolute inset-0 bg-gradient-to-r from-rose-50/30 via-transparent to-indigo-50/30 dark:from-rose-950/20 dark:via-transparent dark:to-indigo-950/20" />
+      
+      <div className="relative container mx-auto px-4 py-8">
+        {/* 社交媒体链接 */}
+        <nav className="flex flex-wrap justify-center gap-6 mb-6" aria-label="Footer">
           {footerNavigation.main.map((item) => (
-            <div key={item.name} className="px-3 py-2">
-              <a
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-neutral-400 hover:text-neutral-300 transition-colors duration-200"
-              >
-                {item.name}
-              </a>
-            </div>
-          ))}
-        </nav>
-        <p className="mt-6 text-center text-sm text-neutral-400">
-          &copy; 2020 Ideaswork.cn. All rights reserved.
-        </p>
-        <div className="mt-4 flex justify-center space-x-6">
-          {beian.map((project) => (
             <a
-              key={project.id}
-              href={project.href}
+              key={item.name}
+              href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-neutral-400 hover:text-neutral-300 transition-colors duration-200"
+              className="group flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-all duration-200 hover:scale-105"
             >
-              {project.name}
+              <span className="font-medium">{item.name}</span>
+              <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
             </a>
           ))}
+        </nav>
+        
+        <Separator className="mb-6 bg-gradient-to-r from-transparent via-slate-300 dark:via-slate-700 to-transparent" />
+        
+        {/* 版权信息 */}
+        <div className="text-center space-y-4">
+          <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">
+            &copy; 2020{' '}
+            <span className="bg-gradient-to-r from-rose-600 to-indigo-600 bg-clip-text text-transparent font-semibold">
+              Ideaswork.cn
+            </span>
+            . All rights reserved.
+          </p>
+          
+          {/* 备案信息 */}
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 text-xs text-slate-500 dark:text-slate-500">
+            {beian.map((project, index) => (
+              <React.Fragment key={project.id}>
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-rose-600 dark:hover:text-rose-400 transition-colors duration-200 underline-offset-4 hover:underline"
+                >
+                  {project.name}
+                </a>
+                {index < beian.length - 1 && (
+                  <Separator orientation="vertical" className="h-3 hidden sm:block bg-slate-300 dark:bg-slate-700" />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
         </div>
       </div>
+      
+      {/* 底部渐变装饰 */}
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-500/20 to-transparent" />
     </footer>
   );
 }

@@ -612,27 +612,31 @@ const TopicSkeleton = () => (
         <div className="flex items-center gap-2 mb-2">
           <Dialog open={searchDialogOpen} onOpenChange={setSearchDialogOpen}>
             <DialogTrigger asChild>
-              <div className="flex items-center gap-2 w-full cursor-pointer hover:bg-gray-200 p-2 rounded">
+              <div className="flex items-center gap-2 w-full cursor-pointer hover:bg-gray-200 p-2 rounded transition-colors duration-200">
                 <Search className="h-4 w-4 text-gray-500" />
-                <span className="text-gray-500 text-sm">搜索文案...</span>
+                <span className="text-gray-500 text-sm font-medium">搜索文案...</span>
               </div>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>搜索文案</DialogTitle>
+                <DialogTitle className="text-lg font-semibold">搜索文案</DialogTitle>
               </DialogHeader>
               <div className="grid gap-4 py-4">
-                <Input
-                  placeholder="输入关键词搜索..."
-                  value={searchTerm}
-                  onChange={(e) => handleSearch(e.target.value)}
-                  autoFocus
-                />
-                <div className="max-h-[300px] overflow-y-auto">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Input
+                    className="pl-10 pr-4 py-2 w-full border border-gray-200 rounded-md focus:ring-2 focus:ring-rose-500 focus:border-transparent"
+                    placeholder="输入关键词搜索..."
+                    value={searchTerm}
+                    onChange={(e) => handleSearch(e.target.value)}
+                    autoFocus
+                  />
+                </div>
+                <div className="max-h-[300px] overflow-y-auto rounded-md">
                   {searchResults.map(({ topic, copy }) => (
                     <div
                       key={copy.id}
-                      className="flex flex-col gap-1 p-2 hover:bg-gray-100 cursor-pointer rounded"
+                      className="flex flex-col gap-1.5 p-3 hover:bg-gray-50 cursor-pointer rounded-md transition-colors duration-200 border-b border-gray-100 last:border-0"
                       onClick={() => {
                         handleCopyClick({ stopPropagation: () => {} } as React.MouseEvent, topic.id, copy.id);
                         setSearchDialogOpen(false);
@@ -640,12 +644,16 @@ const TopicSkeleton = () => (
                         setSearchResults([]);
                       }}
                     >
-                      <div className="font-medium">{copy.title}</div>
-                      <div className="text-sm text-gray-500">{topic.name}</div>
+                      <div className="font-medium text-gray-900">{copy.title}</div>
+                      <div className="text-sm text-gray-500 flex items-center gap-2">
+                        <Folder className="h-3.5 w-3.5" />
+                        {topic.name}
+                      </div>
                     </div>
                   ))}
                   {searchTerm && searchResults.length === 0 && (
-                    <div className="text-center text-gray-500 py-4">
+                    <div className="text-center text-gray-500 py-8 bg-gray-50 rounded-md">
+                      <Search className="h-6 w-6 mx-auto mb-2 text-gray-400" />
                       未找到相关文案
                     </div>
                   )}
@@ -808,33 +816,33 @@ const TopicSkeleton = () => (
         </div>
         
            {/* 右侧内容区域 */}
-        <div className="flex-1 p-8 h-screen overflow-scroll">
-          <div className="flex flex-col gap-4 ml-10">
+        <div className="flex-1 p-8 h-screen overflow-y-auto">
+          <div className="flex flex-col gap-4">
             {/* 面包屑导航 */}
             {getSelectedItemInfo() && (
-              <Breadcrumb>
+              <Breadcrumb className="mb-4 bg-gray-50 p-3 rounded-lg shadow-sm">
                 <BreadcrumbList>
                   <BreadcrumbItem>
-                    <BreadcrumbLink href="#" className="flex items-center text-gray-500 hover:text-gray-900">
-                      <span>我的项目</span>
+                    <BreadcrumbLink href="#" className="flex items-center text-gray-600 hover:text-rose-600 font-medium transition-colors">
+                      <span className="text-left">我的项目</span>
                     </BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator>
-                    <Slash className="h-4 w-4" />
+                    <Slash className="h-4 w-4 text-gray-400" />
                   </BreadcrumbSeparator>
                   <BreadcrumbItem>
-                    <BreadcrumbLink href="#" className="flex items-center text-gray-500 hover:text-gray-900">
-                      <span>{getSelectedItemInfo()?.topic.name}</span>
+                    <BreadcrumbLink href="#" className="flex items-center text-gray-600 hover:text-rose-600 font-medium transition-colors">
+                      <span className="text-left">{getSelectedItemInfo()?.topic.name}</span>
                     </BreadcrumbLink>
                   </BreadcrumbItem>
                   {getSelectedItemInfo()?.copy && (
                     <>
                       <BreadcrumbSeparator>
-                        <Slash className="h-4 w-4" />
+                        <Slash className="h-4 w-4 text-gray-400" />
                       </BreadcrumbSeparator>
                       <BreadcrumbItem>
-                        <BreadcrumbLink href="#" className="flex items-center text-gray-500 hover:text-gray-900">
-                          <span>{getSelectedItemInfo()?.copy?.title}</span>
+                        <BreadcrumbLink href="#" className="flex items-center text-gray-600 hover:text-rose-600 font-medium transition-colors">
+                          <span className="text-left">{getSelectedItemInfo()?.copy?.title}</span>
                         </BreadcrumbLink>
                       </BreadcrumbItem>
                     </>
@@ -843,29 +851,23 @@ const TopicSkeleton = () => (
               </Breadcrumb>
             )}
           </div>
-          
-          {/* 页面内容将显示在这里 */}
 
-          { copyLoading && (
-            <>
-              <div className="flex justify-center items-center h-64">
+          {/* 页面内容将显示在这里 */}
+          <div className="min-h-[calc(100vh-12rem)]">
+            {copyLoading ? (
+              <div className="flex justify-start items-center h-64">
                 {/* <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div> */}
               </div>
-            </>
-          )}
-
-        { !copyLoading && (
-            <>
-          <div className='flex justify-center w-full py-8' >
-            <TailwindAdvancedEditor 
-                key={copy?.id} // 添加 key 属性
-                copy={copy}
-                saveCopy={saveCopy}
-            />
+            ) : (
+              <div className="flex justify-start w-full">
+                <TailwindAdvancedEditor 
+                  key={copy?.id} // 添加 key 属性
+                  copy={copy}
+                  saveCopy={saveCopy}
+                />
+              </div>
+            )}
           </div>
-          </>
-          )}
-
         </div>
       </div>
     </DragDropContext>

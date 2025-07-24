@@ -23,6 +23,7 @@ export async function GET(request: Request): Promise<Response> {
       select: {
         id: true,
         email: true,
+        name: true, // 添加这一行
         status: true,
         roles: true,
         ai_count: true,

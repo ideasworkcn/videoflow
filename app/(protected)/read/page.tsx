@@ -143,7 +143,7 @@ export default function ReadPage() {
         <div className="p-4 flex items-center gap-4 max-w-7xl mx-auto">
           <Button 
             onClick={() => isScrolling ? stopScroll() : startScroll(transformEnabled ? "up" : "down")}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg transition-all duration-200 shadow-md"
+            className="bg-rose-600 hover:bg-rose-700 text-white font-medium px-6 py-2 rounded-lg transition-all duration-200 shadow-md"
           >
             {isScrolling ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
             {isScrolling ? "暂停" : "开始"}
@@ -155,7 +155,7 @@ export default function ReadPage() {
               id="mirror-mode"
               checked={transformEnabled}
               onCheckedChange={setTransformEnabled}
-              className="data-[state=checked]:bg-blue-600"
+              className="data-[state=checked]:bg-rose-600"
             />
           </div>
       
@@ -206,7 +206,7 @@ export default function ReadPage() {
                 <DialogTitle className="text-white">编辑提词器文本</DialogTitle>
               </DialogHeader>
               <Textarea
-                className="min-h-[400px] bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
+                className="min-h-[400px] bg-gray-800 border-gray-600 text-white placeholder-gray-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 transition-all duration-200"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="请输入提词器文本..."
@@ -221,7 +221,7 @@ export default function ReadPage() {
                 </Button>
                 <Button 
                   onClick={() => setIsDialogOpen(false)} 
-                  className="bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
+                  className="bg-rose-600 hover:bg-rose-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
                 >
                   保存
                 </Button>
@@ -239,7 +239,7 @@ export default function ReadPage() {
           </Button>
       
           <div className="text-gray-300 ml-auto bg-gray-800/50 px-4 py-2 rounded-lg font-mono">
-            <span className="text-blue-400">{elapsedTime}s</span> / <span className="text-gray-400">{duration()}s</span>
+            <span className="text-rose-400">{elapsedTime}s</span> / <span className="text-gray-400">{duration()}s</span>
           </div>
         </div>
       </div>
@@ -247,14 +247,14 @@ export default function ReadPage() {
        {/* Highlight line */}
        <div className="fixed top-1/2 left-0 right-0 z-40 pointer-events-none">
          <div 
-           className="h-[8rem] bg-gradient-to-r from-blue-500/20 via-blue-400/30 to-blue-500/20 border-y-2 border-blue-400/50 shadow-lg"
+           className="h-[8rem] bg-gradient-to-r from-rose-500/20 via-rose-400/30 to-rose-500/20 border-y-2 border-rose-400/50 shadow-lg"
            style={{
              transform: 'translateY(-50%)',
              boxShadow: '0 0 30px rgba(59, 130, 246, 0.3), inset 0 0 30px rgba(59, 130, 246, 0.1)'
            }}
          />
          <div 
-           className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-blue-400 rounded-full animate-pulse"
+           className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-rose-400 rounded-full animate-pulse"
            style={{
              boxShadow: '0 0 10px rgba(59, 130, 246, 0.8)'
            }}

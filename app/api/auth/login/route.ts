@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     // Validate input
     if (!email || !password) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
+        { error: '邮箱和密码不能为空' },
         { status: 400 }
       )
     }
@@ -25,20 +25,20 @@ export async function POST(request: Request) {
 
     if (!user) {
       return NextResponse.json(
-        { error: 'Invalid credentials' },
+        { error: '邮箱或密码错误，请检查后重试' },
         { status: 401 }
       )
     }
     if (!user.password) {
         return NextResponse.json(
-          { error: 'Invalid credentials' },
+          { error: '邮箱或密码错误，请检查后重试' },
           { status: 401 }
         );
       }
     const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
       return NextResponse.json(
-        { error: 'Invalid credentials' },
+        { error: '邮箱或密码错误，请检查后重试' },
         { status: 401 }
       )
     }
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Login error:', error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: '服务器内部错误，请稍后重试' },
       { status: 500 }
     )
   }
