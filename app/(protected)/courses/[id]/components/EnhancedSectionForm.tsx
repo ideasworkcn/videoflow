@@ -28,8 +28,8 @@ export default function EnhancedSectionForm({
     title: section?.title || '',
     content: section?.content || '',
     published: section?.published || false,
-    video_url: section?.video_url || '',
-    audio_url: section?.audio_url || ''
+    // video_url: section?.video_url || '',
+    // audio_url: section?.audio_url || ''
   })
 
   // 当section变化时更新表单数据
@@ -39,8 +39,8 @@ export default function EnhancedSectionForm({
         title: section.title || '',
         content: section.content || '',
         published: section.published || false,
-        video_url: section.video_url || '',
-        audio_url: section.audio_url || ''
+        // video_url: section.video_url || '',
+        // audio_url: section.audio_url || ''
       })
     }
   }, [section])
@@ -78,7 +78,7 @@ export default function EnhancedSectionForm({
         </div>
       )}
       
-      <div>
+      {/* <div>
         <Label className="block text-sm font-medium text-slate-700 mb-2">
           视频链接
         </Label>
@@ -88,9 +88,9 @@ export default function EnhancedSectionForm({
           placeholder="输入视频URL（可选）"
           type="url"
         />
-      </div>
+      </div> */}
       
-      <div>
+      {/* <div>
         <Label className="block text-sm font-medium text-slate-700 mb-2">
           音频链接
         </Label>
@@ -100,7 +100,7 @@ export default function EnhancedSectionForm({
           placeholder="输入音频URL（可选）"
           type="url"
         />
-      </div>
+      </div> */}
       
       <div className="flex items-center space-x-2">
         <Switch
