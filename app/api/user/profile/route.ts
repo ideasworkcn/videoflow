@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getUser } from '@/lib/authUtils'
 
+// 强制动态渲染，因为需要访问请求头
+export const dynamic = 'force-dynamic'
+
 // 获取用户信息
 export async function GET(request: NextRequest) {
   try {

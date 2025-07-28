@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Check, Crown, Zap, Star } from 'lucide-react'
-import { PLAN_LIMITS } from '@/lib/limitChecker'
 import { useState } from 'react'
 
 interface PlanUpgradeDialogProps {

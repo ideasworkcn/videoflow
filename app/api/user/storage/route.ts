@@ -4,6 +4,9 @@ import prisma from '@/lib/prisma'
 import { PLAN_LIMITS, PlanType } from '@/lib/planConfig'
 import { calculateUserStorageUsage } from '@/lib/limitChecker'
 
+// 强制动态渲染，因为需要访问请求头
+export const dynamic = 'force-dynamic'
+
 export async function GET(request: NextRequest) {
   try {
     const userId = await getUser(request)

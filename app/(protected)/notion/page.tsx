@@ -1,6 +1,6 @@
 'use client';
 
-import { useState,useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { VmsCopy } from '@/types/Model'
 import TailwindAdvancedEditor from "@/components/tailwind/advanced-editor"
@@ -24,8 +24,8 @@ interface Topic {
   copies: Copy[];
 }
 
-
-export default function Page() {
+// 提取使用 useSearchParams 的组件
+function NotionPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const topicIdFromUrl = searchParams.get('topicid');
@@ -834,5 +834,29 @@ const updateTopicsPxh = async (topics: Topic[]) => {
         </div>
       </div>
     </DragDropContext>
+  );
+}
+
+// 主组件用 Suspense 包裹
+export default function Page() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen">
+        <div className="w-80 border-r bg-gray-50">
+          <div className="p-4">
+            <Skeleton className="h-8 w-full mb-4" />
+            <Skeleton className="h-6 w-3/4 mb-2" />
+            <Skeleton className="h-6 w-1/2 mb-2" />
+            <Skeleton className="h-6 w-2/3" />
+          </div>
+        </div>
+        <div className="flex-1 p-8">
+          <Skeleton className="h-8 w-1/3 mb-4" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </div>
+    }>
+      <NotionPageContent />
+    </Suspense>
   );
 }
