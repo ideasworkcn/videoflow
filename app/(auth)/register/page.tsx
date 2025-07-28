@@ -25,7 +25,7 @@ export default function RegisterPage() {
     e.preventDefault()
     setError('')
     setIsLoading(true)
-
+  
     try {
       const response = await fetch('/api/auth/register', {
         method: 'POST',
@@ -34,15 +34,17 @@ export default function RegisterPage() {
         },
         body: JSON.stringify(formData)
       })
-
+  
       if (response.ok) {
         toast({
           title: '注册成功',
           description: '账户创建成功，正在跳转到登录页面...',
           variant: 'default',
         })
+        
+        // 将邮箱信息传递给登录页面
         setTimeout(() => {
-          router.push('/login')
+          router.push(`/login?email=${encodeURIComponent(formData.email)}`)
         }, 1500)
       } else {
         const data = await response.json()
