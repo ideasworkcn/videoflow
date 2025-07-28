@@ -31,6 +31,7 @@ import moment from 'moment'
 import { Trash2, Edit, Search, Plus, Filter, Calendar, Users, Eye, BookOpen, Share2 } from 'lucide-react'
 import { toast } from '@/hooks/use-toast'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<VmsCourse[]>([])
@@ -45,6 +46,20 @@ export default function CoursesPage() {
   const fetchCourses = async () => {
     try {
       const token = localStorage.getItem('token')
+      
+      // 检查token是否存在
+      if (!token) {
+        router.push('/login')
+        toast({
+          title: '未登录',
+          description: '请先登录',
+          variant: 'destructive'
+        })
+        setCourses([])
+        setFilteredCourses([])
+        return
+      }
+      
       const response = await fetch('/api/course', {
         headers: {
           'Content-Type': 'application/json',
@@ -61,19 +76,42 @@ export default function CoursesPage() {
             variant: 'destructive'
           })
           localStorage.clear()
-          return
+        } else {
+          // 处理其他错误状态码
+          const errorData = await response.json().catch(() => ({ error: 'Unknown error' }))
+          throw new Error(`HTTP ${response.status}: ${errorData.error || 'Server error'}`)
         }
+        // 确保在所有错误情况下都设置空数组
+        setCourses([])
+        setFilteredCourses([])
+        return
       }
       
       const data = await response.json()
-      setCourses(data)
-      setFilteredCourses(data)
-      toast({
-        title: '数据获取成功',
-        description: '课程列表已更新',
-      })
+      
+      // 验证返回的数据格式
+      if (Array.isArray(data)) {
+        setCourses(data)
+        setFilteredCourses(data)
+        toast({
+          title: '数据获取成功',
+          description: '课程列表已更新',
+        })
+      } else {
+        console.error('API returned non-array data:', data)
+        setCourses([])
+        setFilteredCourses([])
+        toast({
+          title: '数据格式错误',
+          description: 'API 返回的数据格式不正确',
+          variant: 'destructive'
+        })
+      }
     } catch (error) {
       console.error('Error fetching courses:', error)
+      // 确保在错误情况下设置空数组
+      setCourses([])
+      setFilteredCourses([])
       toast({
         title: '数据获取失败',
         description: error instanceof Error ? error.message : '未知错误',
@@ -471,15 +509,22 @@ interface CourseFormProps {
   onSubmit: (course: Partial<VmsCourse>) => void
 }
 
+// 动态导入 ReactQuill 以避免 SSR 问题
+const ReactQuill = dynamic(() => import('react-quill'), { ssr: false })
+import 'react-quill/dist/quill.snow.css'
+
 const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
   const [formData, setFormData] = useState<Partial<VmsCourse>>({
-    id: course?.id || '',
-    title: course?.title || '',
-    description: course?.description || '',
-    is_public: course?.is_public ?? true,
-    max_participants: course?.max_participants || undefined,
-    access_password: course?.access_password || '',
-    status: course?.status || 'draft'
+    title: '',
+    description: '',
+    content_description: '',
+    cover_image: '',
+    is_free: true,                          // 修改：从 is_public 改为 is_free
+    max_participants: undefined,            // 修改：从 '' 改为 undefined
+    start_time: undefined,
+    end_time: undefined,
+    access_password: '',
+    status: 'draft'
   })
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -490,7 +535,8 @@ const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
     }))
   }
 
-  const handleCheckboxChange = (name: string, checked: boolean) => {
+  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, checked } = e.target
     setFormData(prev => ({
       ...prev,
       [name]: checked
@@ -507,6 +553,14 @@ const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     onSubmit(formData)
+  }
+
+  // 新增：处理富文本编辑器内容变化
+  const handleContentDescriptionChange = (content: string) => {
+    setFormData(prev => ({
+      ...prev,
+      content_description: content
+    }))
   }
 
   return (
@@ -537,9 +591,41 @@ const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
             name="description"
             value={formData.description}
             onChange={handleChange}
-            className="w-full min-h-[100px] px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+            className="w-full min-h-[50px] px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             placeholder="描述课程的内容和目标"
           />
+        </div>
+        
+        {/* 新增：课程内容简介富文本编辑器 */}
+        <div>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+            课程内容简介（详细营销内容）
+          </label>
+          <div className="border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden h-[250px]">
+            <ReactQuill
+              value={formData.content_description}
+              onChange={handleContentDescriptionChange}
+              placeholder="输入详细的课程营销内容，支持富文本格式"
+              modules={{
+                toolbar: [
+                  [{ 'header': [1, 2, 3, false] }],
+                  ['bold', 'italic', 'underline', 'strike'],
+                  [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                  [{ 'color': [] }, { 'background': [] }],
+                  ['link', 'image'],
+                  ['clean']
+                ]
+              }}
+              formats={[
+                'header', 'bold', 'italic', 'underline', 'strike',
+                'list', 'bullet', 'color', 'background', 'link', 'image'
+              ]}
+              style={{
+                backgroundColor: 'white',
+                height: '250px'
+              }}
+            />
+          </div>
         </div>
         
         <div className="grid grid-cols-2 gap-4">
@@ -591,17 +677,18 @@ const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
           />
         </div>
         
+        {/* 修改复选框标签 */}
         <div className="flex items-center space-x-2">
           <input
-            id="is_public"
-            name="is_public"
             type="checkbox"
-            checked={formData.is_public}
-            onChange={(e) => handleCheckboxChange('is_public', e.target.checked)}
-            className="rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+            id="is_free"
+            name="is_free"
+            checked={formData.is_free}
+            onChange={handleCheckboxChange}
+            className="rounded border-gray-300"
           />
-          <label htmlFor="is_public" className="text-sm font-medium text-slate-700 dark:text-slate-300">
-            公开课程（允许搜索引擎索引）
+          <label htmlFor="is_free" className="text-sm font-medium">
+            免费课程（学员可免费学习）
           </label>
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState,useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { VmsCopy } from '@/types/Model'
 import TailwindAdvancedEditor from "@/components/tailwind/advanced-editor"
 import { toast } from '@/hooks/use-toast'
@@ -27,6 +27,8 @@ interface Topic {
 
 export default function Page() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const topicIdFromUrl = searchParams.get('topicid');
   // 搜索用
   const [searchDialogOpen, setSearchDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -41,6 +43,8 @@ export default function Page() {
     topicId: string;
     copyId?: string;
   } | null>(null);
+
+  const [filteredTopics, setFilteredTopics] = useState<Topic[]>([]);
 
   const [topics, setTopics] = useState<Topic[]>([
     {
@@ -216,74 +220,128 @@ export default function Page() {
     }
 
     // 添加获取数据的函数
-    const fetchTopics = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        const response = await fetch('/api/notion', {
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        });
-  
-        if (!response.ok) {
-          if (response.status === 401) {
-            router.push('/login');
-            toast({
-              title: '登录信息过期',
-              description: '请重新登录',
-              variant: 'destructive'
-            });
-            localStorage.clear();
-            return;
-          }
-          throw new Error('获取数据失败');
-        }
-  
-        const data = await response.json();
-        setTopics(data);
-        // 从 localStorage 获取上次查看的内容
-        const lastViewed = localStorage.getItem('lastViewedCopy');
-        if (lastViewed) {
-          try {
-            const { topicId, copyId } = JSON.parse(lastViewed);
-            
-            // 验证文案是否还存在于当前列表中
-            const copyExists = data.some((topic: Topic) => 
-              topic.id === topicId && topic.copies.some((copy: Copy) => copy.id === copyId)
-            );
-            
-            if (copyExists) {
-              fetchCopy(copyId, topicId);
-            } else {
-              // 文案不存在，清理过期的缓存
-              localStorage.removeItem('lastViewedCopy');
-              // 不加载任何文案，让用户手动选择
-            }
-          } catch (error) {
-            // JSON 解析失败，清理缓存
-            localStorage.removeItem('lastViewedCopy');
-          }
-        } else if (data.length > 0 && data[0].copies.length > 0) {
-          // 如果没有上次查看记录，则显示第一个文案
-          fetchCopy(data[0].copies[0].id, data[0].id);
-        }
-      } catch (error) {
-        console.error('获取话题失败:', error);
+const fetchTopics = async () => {
+  try {
+    const token = localStorage.getItem('token');
+    const response = await fetch('/api/notion', {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        router.push('/login');
         toast({
-          title: '获取数据失败',
-          description: '请稍后重试',
+          title: '登录信息过期',
+          description: '请重新登录',
           variant: 'destructive'
         });
-      } finally {
-        setLoading(false);
+        localStorage.clear();
+        return;
       }
-    };
+      throw new Error('获取数据失败');
+    }
+
+    const data = await response.json();
+    setTopics(data);
+    
+    // 根据URL参数过滤topics
+    let topicsToShow = data;
+    if (topicIdFromUrl) {
+      topicsToShow = data.filter((topic: Topic) => topic.id === topicIdFromUrl);
+      if (topicsToShow.length === 0) {
+        toast({
+          title: '主题不存在',
+          description: '指定的主题ID不存在',
+          variant: 'destructive'
+        });
+        // 如果指定的主题不存在，显示所有主题
+        topicsToShow = data;
+      }
+    }
+    setFilteredTopics(topicsToShow);
+    
+    // 处理文案选择逻辑
+    if (topicIdFromUrl && topicsToShow.length > 0) {
+      const targetTopic = topicsToShow[0];
+      
+      // 首先检查localStorage中是否有该主题的记忆内容
+      const lastViewed = localStorage.getItem('lastViewedCopy');
+      let shouldLoadFromMemory = false;
+      
+      if (lastViewed) {
+        try {
+          const { topicId, copyId } = JSON.parse(lastViewed);
+          
+          // 验证记忆的文案是否属于当前主题且仍然存在
+          if (topicId === topicIdFromUrl) {
+            const copyExists = targetTopic.copies.some((copy: Copy) => copy.id === copyId);
+            if (copyExists) {
+              fetchCopy(copyId, topicId);
+              shouldLoadFromMemory = true;
+            }
+          }
+        } catch (error) {
+          localStorage.removeItem('lastViewedCopy');
+        }
+      }
+      
+      // 如果没有记忆内容或记忆内容无效，选择第一个文案
+      if (!shouldLoadFromMemory) {
+        if (targetTopic.copies.length > 0) {
+          fetchCopy(targetTopic.copies[0].id, targetTopic.id);
+        } else {
+          // 如果没有文案，清空当前显示
+          setCopy(undefined);
+          setSelectedItem({ type: 'topic', topicId: targetTopic.id });
+          setExpandedTopics(prev => ({
+            ...prev,
+            [targetTopic.id]: true
+          }));
+        }
+      }
+    } else {
+      // 原有的逻辑：没有指定topicId时的处理
+      const lastViewed = localStorage.getItem('lastViewedCopy');
+      if (lastViewed) {
+        try {
+          const { topicId, copyId } = JSON.parse(lastViewed);
+          
+          const copyExists = data.some((topic: Topic) => 
+            topic.id === topicId && topic.copies.some((copy: Copy) => copy.id === copyId)
+          );
+          
+          if (copyExists) {
+            fetchCopy(copyId, topicId);
+          } else {
+            localStorage.removeItem('lastViewedCopy');
+          }
+        } catch (error) {
+          localStorage.removeItem('lastViewedCopy');
+        }
+      } else if (data.length > 0 && data[0].copies.length > 0) {
+        fetchCopy(data[0].copies[0].id, data[0].id);
+      }
+    }
+  } catch (error) {
+    console.error('获取话题失败:', error);
+    toast({
+      title: '获取数据失败',
+      description: '请稍后重试',
+      variant: 'destructive'
+    });
+  } finally {
+    setLoading(false);
+  }
+};
   
     // 组件加载时获取数据
-    useEffect(() => {
-      fetchTopics();
-    }, []);
+// 监听URL参数变化
+useEffect(() => {
+  fetchTopics();
+}, [topicIdFromUrl]);
 
   const toggleTopic = (topicId: string) => {
     setExpandedTopics(prev => ({
@@ -304,24 +362,23 @@ export default function Page() {
       case 'rename':
         // Implement rename logic
       case 'addCopy':
-        // Implement add copy logic
-    // 如果没有内容,设置默认的文档结构
-    const novelcopy = {
-      type: "doc",
-      content: [
-        {
-          type: "heading",
-          attrs: { level: 1 },
-          content: [{ type: "text", text: "新文案" }]
-        },
-        {
-          type: "paragraph",
-          content: [{ type: "text", text: "内容简介" }]
-        },
-        { type: "paragraph" },
-        { type: "paragraph" }
-      ]
-    };
+        // 如果没有内容,设置默认的文档结构
+        const novelcopy = {
+          type: "doc",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 1 },
+              content: [{ type: "text", text: "新文案" }]
+            },
+            {
+              type: "paragraph",
+              content: [{ type: "text", text: "内容简介" }]
+            },
+            { type: "paragraph" },
+            { type: "paragraph" }
+          ]
+        };
         const copy ={
           "id":"",
           "title":"新文案",
@@ -350,13 +407,24 @@ export default function Page() {
           title: '添加成功',
           description: '文案已成功添加',
         })
-
+    
         localStorage.removeItem("novel-content")
-        setTopics(prev => prev.map(t => ({
+        // 修复：先更新 topics，然后基于新的 topics 更新 filteredTopics
+        const updatedTopics = topics.map(t => ({
           ...t,
           copies: t.id === topicId ? [...t.copies, data] : t.copies
-        })));
-
+        }));
+        
+        setTopics(updatedTopics);
+        
+        if (topicIdFromUrl) {
+          const updatedFilteredTopics = updatedTopics.filter(topic => topic.id === topicIdFromUrl);
+          setFilteredTopics(updatedFilteredTopics);
+        }
+        
+        // 自动选择新创建的文案
+        fetchCopy(data.id, topicId);
+        
         break;
 
       default:
@@ -412,6 +480,7 @@ export default function Page() {
               throw new Error('删除失败');
             }
             
+            // 在 handleCopyAction 函数的删除逻辑中
             // 更新topics状态
             setTopics(prev => {
               const newTopics = prev.map(topic => ({
@@ -438,6 +507,23 @@ export default function Page() {
               return newTopics;
             });
             
+            // 添加：同步更新 filteredTopics
+            if (topicIdFromUrl) {
+              setFilteredTopics(prev => 
+                prev.map(topic => ({
+                  ...topic,
+                  copies: topic.copies.filter(c => c.id !== copyId)
+                }))
+              );
+            } else {
+              // 如果没有过滤条件，filteredTopics 应该与 topics 保持一致
+              setFilteredTopics(prev => 
+                prev.map(topic => ({
+                  ...topic,
+                  copies: topic.copies.filter(c => c.id !== copyId)
+                }))
+              );
+            }
             toast({
               title: '删除成功',
               description: '文案已成功删除',
@@ -668,7 +754,7 @@ const updateTopicsPxh = async (topics: Topic[]) => {
           searchTerm={searchTerm}
           searchResults={searchResults}
           handleSearch={handleSearch}
-          topics={topics}
+          topics={filteredTopics}
           loading={loading}
           expandedTopics={expandedTopics}
           selectedItem={selectedItem}
@@ -732,15 +818,15 @@ const updateTopicsPxh = async (topics: Topic[]) => {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center h-64 text-center">
-                <div className="mb-4">
-                  <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">暂无文案</h3>
-                <p className="text-gray-500 mb-4">请从左侧选择一个文案进行编辑，或创建新的文案</p>
-                <div className="text-sm text-gray-400">
-                  <p>💡 提示：点击项目旁的 "+" 按钮可以创建新文案</p>
+                <div className="flex items-center justify-center h-64 text-gray-500">
+                  {topicIdFromUrl && filteredTopics.length > 0 && filteredTopics[0].copies.length === 0 ? (
+                    <div className="text-center">
+                      <p className="text-lg mb-2">暂无文案</p>
+                      <p className="text-sm">当前主题下还没有文案内容</p>
+                    </div>
+                  ) : (
+                    <p>请选择一个文案开始编辑</p>
+                  )}
                 </div>
               </div>
             )}

@@ -128,10 +128,12 @@ export interface VmsCourse {
   id: string;
   title: string;
   description?: string;
+  content_description?: string;
   cover_image?: string;
   access_token: string;
   access_password?: string;
-  is_public: boolean;
+  is_free: boolean;          // 修改：从 is_public 改为 is_free
+  // published: boolean;
   max_participants?: number;
   start_time?: Date;
   end_time?: Date;
@@ -141,9 +143,8 @@ export interface VmsCourse {
   user_id: string;
   created_at: Date;
   updated_at: Date;
-  sections?: VmsCourseSection[];
-  participants?: VmsCourseParticipant[];
-  access_logs?: VmsCourseAccess[];
+  sections?: VmsCourseSection[];  // 新增：课程章节数组
+  user?: VmsUser;
 }
 
 export interface VmsCourseSection {
@@ -151,10 +152,11 @@ export interface VmsCourseSection {
   course_id: string;
   title: string;
   content?: string;
+  content_md?: string;          // 新增：支持 Markdown 内容
   order: number;
   source_copy_id?: string;
-  source_copy?: VmsCopy;
-  is_published: boolean;
+  published: boolean;
+  is_free: boolean;          // 新增：控制章节是否免费
   created_at: Date;
   updated_at: Date;
 }

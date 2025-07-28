@@ -12,7 +12,17 @@ export default function ClientLayoutWrapper({
 }) {
   const pathname = usePathname();
   
-  if (pathname?.includes('/pptedit/show')||pathname?.includes('/read')) {
+  // 判断是否为需要隐藏 Header 和 Footer 的页面
+  // 1. 题词页面 (可能在 /read 路径下)
+  // 2. 课程页面 (/course/[token])
+  // 3. 学习页面 (/course/[token]/learn)
+  // 4. PPT 展示页面 (/pptedit/show)
+  if (
+    pathname?.includes('/read') || 
+    pathname?.includes('/pptedit/show') ||
+    pathname?.includes('/user') ||
+    (pathname?.includes('/course') && !pathname?.includes('/courses'))
+  ) {
     return (
       <>
         <main className="flex-grow">
@@ -20,7 +30,9 @@ export default function ClientLayoutWrapper({
         </main>
       </>
     );
-  }  
+  }
+  
+  // 音乐页面保留 Header
   if (pathname?.includes('/music')) {
     return (
       <>
@@ -32,6 +44,7 @@ export default function ClientLayoutWrapper({
     );
   }  
 
+  // 其他页面显示 Header 和 Footer
   return  (
     <>
         <Header />

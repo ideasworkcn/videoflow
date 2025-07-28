@@ -49,6 +49,12 @@ const extensions = [...defaultExtensions, slashCommand, markdownExtension, Merma
 interface TailwindAdvancedEditorProps {
   copy?: VmsCopy; // You might want to specify a more specific type here
   saveCopy?: (copy: VmsCopy) => Promise<void>;
+  // 新增按钮显示控制变量
+  showExportMD?: boolean;
+  showScriptMaking?: boolean;
+  showPPTMaking?: boolean;
+  showSave?: boolean;
+  showShare?: boolean;
 }
 declare global {
   interface Window {
@@ -56,7 +62,15 @@ declare global {
   }
 }
 
-const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps) => {
+const TailwindAdvancedEditor = ({ 
+  copy, 
+  saveCopy,
+  showExportMD = true,
+  showScriptMaking = true,
+  showPPTMaking = true,
+  showSave = true,
+  showShare = true
+}: TailwindAdvancedEditorProps) => {
   const [initialContent, setInitialContent] = useState<null | JSONContent>(null);
   const [saveStatus, setSaveStatus] = useState("unSaved");
   const [charsCount, setCharsCount] = useState<number>(0);
@@ -250,87 +264,97 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
       
       {/* 操作按钮组 */}
       <div className="flex absolute right-5 top-5 z-10 mb-5 gap-2">
-        <Button 
-          variant="outline" 
-          size="sm"
-          className={cn(
-            "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
-            "bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/50 dark:to-emerald-950/50",
-            "border-green-200 dark:border-green-800/50 text-green-700 dark:text-green-300",
-            "hover:from-green-100 hover:to-emerald-100 dark:hover:from-green-900/70 dark:hover:to-emerald-900/70",
-            "hover:border-green-300 dark:hover:border-green-700 hover:shadow-lg hover:shadow-green-200/25 dark:hover:shadow-green-900/25",
-            "hover:scale-105 active:scale-95"
-          )}
-          onClick={handleExport}
-        >
-          <Download className="w-4 h-4 mr-1.5" />
-          <span className="font-semibold">导出MD</span>
-        </Button>
+        {showExportMD && (
+          <Button 
+            variant="outline" 
+            size="sm"
+            className={cn(
+              "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
+              "bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/50 dark:to-emerald-950/50",
+              "border-green-200 dark:border-green-800/50 text-green-700 dark:text-green-300",
+              "hover:from-green-100 hover:to-emerald-100 dark:hover:from-green-900/70 dark:hover:to-emerald-900/70",
+              "hover:border-green-300 dark:hover:border-green-700 hover:shadow-lg hover:shadow-green-200/25 dark:hover:shadow-green-900/25",
+              "hover:scale-105 active:scale-95"
+            )}
+            onClick={handleExport}
+          >
+            <Download className="w-4 h-4 mr-1.5" />
+            <span className="font-semibold">导出MD</span>
+          </Button>
+        )}
         
-        <Button 
-          variant="outline" 
-          size="sm"
-          className={cn(
-            "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
-            "bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-yellow-950/50 dark:to-amber-950/50",
-            "border-yellow-200 dark:border-yellow-800/50 text-yellow-700 dark:text-yellow-300",
-            "hover:from-yellow-100 hover:to-amber-100 dark:hover:from-yellow-900/70 dark:hover:to-amber-900/70",
-            "hover:border-yellow-300 dark:hover:border-yellow-700 hover:shadow-lg hover:shadow-yellow-200/25 dark:hover:shadow-yellow-900/25",
-            "hover:scale-105 active:scale-95"
-          )}
-          onClick={() => window.open(`/scripts/${copy?.id}`,'_blank')}
-        >
-          <FileText className="w-4 h-4 mr-1.5" />
-          <span className="font-semibold">脚本制作</span>
-        </Button>
+        {showScriptMaking && (
+          <Button 
+            variant="outline" 
+            size="sm"
+            className={cn(
+              "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
+              "bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-yellow-950/50 dark:to-amber-950/50",
+              "border-yellow-200 dark:border-yellow-800/50 text-yellow-700 dark:text-yellow-300",
+              "hover:from-yellow-100 hover:to-amber-100 dark:hover:from-yellow-900/70 dark:hover:to-amber-900/70",
+              "hover:border-yellow-300 dark:hover:border-yellow-700 hover:shadow-lg hover:shadow-yellow-200/25 dark:hover:shadow-yellow-900/25",
+              "hover:scale-105 active:scale-95"
+            )}
+            onClick={() => window.open(`/scripts/${copy?.id}`,'_blank')}
+          >
+            <FileText className="w-4 h-4 mr-1.5" />
+            <span className="font-semibold">脚本制作</span>
+          </Button>
+        )}
         
-        <Button 
-          variant="outline" 
-          size="sm"
-          className={cn(
-            "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
-            "bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50",
-            "border-blue-200 dark:border-blue-800/50 text-blue-700 dark:text-blue-300",
-            "hover:from-blue-100 hover:to-indigo-100 dark:hover:from-blue-900/70 dark:hover:to-indigo-900/70",
-            "hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-lg hover:shadow-blue-200/25 dark:hover:shadow-blue-900/25",
-            "hover:scale-105 active:scale-95"
-          )}
-          onClick={() => window.open(`/pptedit/${copy?.id}`,'_blank')}
-        >
-          <Presentation className="w-4 h-4 mr-1.5" />
-          <span className="font-semibold">PPT制作</span>
-        </Button>
+        {showPPTMaking && (
+          <Button 
+            variant="outline" 
+            size="sm"
+            className={cn(
+              "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
+              "bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50",
+              "border-blue-200 dark:border-blue-800/50 text-blue-700 dark:text-blue-300",
+              "hover:from-blue-100 hover:to-indigo-100 dark:hover:from-blue-900/70 dark:hover:to-indigo-900/70",
+              "hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-lg hover:shadow-blue-200/25 dark:hover:shadow-blue-900/25",
+              "hover:scale-105 active:scale-95"
+            )}
+            onClick={() => window.open(`/pptedit/${copy?.id}`,'_blank')}
+          >
+            <Presentation className="w-4 h-4 mr-1.5" />
+            <span className="font-semibold">PPT制作</span>
+          </Button>
+        )}
         
-        <Button 
-          variant="default" 
-          size="sm"
-          onClick={() => saveNovelCopy(window.editorInstance)} 
-          className={cn(
-            "px-4 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
-            "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700",
-            "text-white border-0 shadow-lg hover:shadow-xl hover:shadow-blue-500/25",
-            "hover:scale-105 active:scale-95"
-          )}
-        >
-          <Save className="w-4 h-4 mr-1.5" />
-          保存
-        </Button>
+        {showSave && (
+          <Button 
+            variant="default" 
+            size="sm"
+            onClick={() => editorInstance && saveNovelCopy(editorInstance)}
+            className={cn(
+              "px-4 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
+              "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700",
+              "text-white border-0 shadow-lg hover:shadow-xl hover:shadow-blue-500/25",
+              "hover:scale-105 active:scale-95"
+            )}
+          >
+            <Save className="w-4 h-4 mr-1.5" />
+            保存
+          </Button>
+        )}
         
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => window.open(`/notion/copy/${copy?.id}`, '_blank')}
-          className={cn(
-            "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
-            "bg-white/80 dark:bg-gray-900/80 border-gray-200 dark:border-gray-700",
-            "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800",
-            "hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-lg",
-            "hover:scale-105 active:scale-95"
-          )}
-        >
-          <Share2 className="w-4 h-4 mr-1.5" />
-          分享或打印
-        </Button>
+        {showShare && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.open(`/notion/copy/${copy?.id}`, '_blank')}
+            className={cn(
+              "px-3 py-2 text-sm font-medium backdrop-blur-sm transition-all duration-200",
+              "bg-white/80 dark:bg-gray-900/80 border-gray-200 dark:border-gray-700",
+              "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800",
+              "hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-lg",
+              "hover:scale-105 active:scale-95"
+            )}
+          >
+            <Share2 className="w-4 h-4 mr-1.5" />
+            分享或打印
+          </Button>
+        )}
       </div>
       
       <EditorRoot>
@@ -338,7 +362,7 @@ const TailwindAdvancedEditor = ({ copy, saveCopy }: TailwindAdvancedEditorProps)
           initialContent={initialContent}
           extensions={extensions as any}
           className={cn(
-            "relative p-24 min-h-[500px] w-full max-w-screen-2xl transition-all duration-300",
+            "relative p-24 min-h-[700px] w-full max-w-screen-2xl transition-all duration-300",
             "bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm",
             "sm:mb-[calc(20vh)] sm:rounded-2xl sm:border sm:border-gray-200/50 dark:sm:border-gray-700/50",
             "sm:shadow-2xl sm:shadow-gray-900/10 dark:sm:shadow-black/20"

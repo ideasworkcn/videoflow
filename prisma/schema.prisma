@@ -18,7 +18,7 @@ model vms_asr {
 }
 
 model vms_copy {
-  id                  String    @id
+  id                  String               @id
   cjsj                DateTime?
   content             String?
   finished_script_num Int?
@@ -34,8 +34,8 @@ model vms_copy {
   rich_content        String?
   copykeywords        String?
   ppt_content         String?
-
-  topic              vms_topic?  @relation(fields: [topic_id], references: [id]) 
+  topic               vms_topic?           @relation(fields: [topic_id], references: [id])
+  course_sections     vms_course_section[]
 
   @@index([topic_id, user_id])
 }
@@ -117,7 +117,7 @@ model vms_script {
 }
 
 model vms_topic {
-  id                String    @id
+  id                String     @id
   cjsj              DateTime?
   copy_finished_num Int?
   copy_num          Int?
@@ -136,7 +136,7 @@ model vms_topic {
 }
 
 model vms_user {
-  id                           String    @id
+  id                           String       @id
   ai_count                     Int?
   code                         String?
   copy_count                   Int?
@@ -165,14 +165,120 @@ model vms_user {
   subtitle_count_limit         Int?
   voicecode                    Int?
   last_password_change_request DateTime?
-  
-  // 新增套餐管理字段
-  plan_type                    String?   @default("free")
-  plan_start_date              DateTime?
-  plan_end_date                DateTime?
   monthly_reset_date           DateTime?
-  storage_used                 Int?      @default(0)
-  storage_limit                Int?      @default(100)
+  plan_end_date                DateTime?
+  plan_start_date              DateTime?
+  plan_type                    String?      @default("free")
+  storage_limit                Int?         @default(100)
+  storage_used                 Int?         @default(0)
+  courses                      vms_course[]
 
   @@index([email, name])
+}
+
+model vms_course_participant {
+  id             String              @id @default(cuid())
+  course_id      String
+  name           String
+  phone          String?
+  email          String?
+  student_id     String?
+  employee_id    String?
+  organization   String?
+  department     String?
+  position       String?
+  access_ip      String?
+  access_source  String?
+  user_agent     String?
+  session_id     String?
+  progress       Float               @default(0)
+  last_access_at DateTime?
+  total_duration Int                 @default(0)
+  status         String              @default("active")
+  is_registered  Boolean             @default(false)
+  joined_at      DateTime            @default(now())
+  updated_at     DateTime            @updatedAt
+  access_records vms_course_access[]
+  course         vms_course          @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  @@unique([course_id, phone])
+  @@unique([course_id, email])
+  @@index([course_id])
+  @@index([phone])
+  @@index([email])
+  @@index([student_id])
+  @@index([employee_id])
+}
+
+model vms_course {
+  id                String                   @id @default(cuid())
+  title             String
+  description       String?
+  content_description String?              // 新增：课程内容简介（详细营销内容）
+  cover_image       String?
+  access_token      String                   @unique @default(cuid())
+  access_password   String?
+  is_free           Boolean                  @default(true)   // 修改：从 is_public 改为 is_free
+  published         Boolean                  @default(false)  // 新增：课程发布状态
+  max_participants  Int?
+  start_time        DateTime?
+  end_time          DateTime?
+  view_count        Int                      @default(0)
+  participant_count Int                      @default(0)
+  status            String                   @default("draft")
+  user_id           String
+  created_at        DateTime                 @default(now())
+  updated_at        DateTime                 @updatedAt
+  user              vms_user                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  access_logs       vms_course_access[]
+  participants      vms_course_participant[]
+  sections          vms_course_section[]
+
+  @@index([user_id])
+  @@index([access_token])
+  @@index([status])
+  @@index([published])  // 新增索引
+  @@index([is_free])    // 新增：is_free 字段索引
+}
+
+model vms_course_section {
+  id             String     @id @default(cuid())
+  course_id      String
+  title          String
+  content        String?    // Novel.sh 编辑器的 node 节点数据（JSON 格式）
+  content_md     String?    // 新增：Markdown 格式的内容
+  order          Int
+  source_copy_id String?
+  published      Boolean    @default(false)  // 修改：从 is_published 改为 published
+  is_free        Boolean    @default(true)   // 新增：控制章节是否免费
+  created_at     DateTime   @default(now())
+  updated_at     DateTime   @updatedAt
+  source_copy    vms_copy?  @relation(fields: [source_copy_id], references: [id])
+  course         vms_course @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  @@index([course_id])
+  @@index([source_copy_id])
+  @@index([order])
+  @@index([published])  // 新增索引
+  @@index([is_free])    // 新增：is_free 字段索引
+}
+
+model vms_course_access {
+  id             String                  @id @default(cuid())
+  course_id      String
+  participant_id String?
+  ip_address     String?
+  user_agent     String?
+  referrer       String?
+  session_id     String?
+  duration       Int?
+  pages_viewed   Int                     @default(1)
+  accessed_at    DateTime                @default(now())
+  participant    vms_course_participant? @relation(fields: [participant_id], references: [id])
+  course         vms_course              @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  @@index([course_id])
+  @@index([participant_id])
+  @@index([session_id])
+  @@index([accessed_at])
 }

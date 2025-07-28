@@ -323,7 +323,7 @@ export default function TopicsPage() {
                 const copyProgress = ((topic.copy_finished_num || 0) / (topic.copy_num || 1)) * 100
                 
                 return (
-                  <Link href={`/progress?topicid=${topic.id}`} className="block">
+                 
                   <Card key={topic.id} className="group hover:shadow-xl transition-all duration-300 border-slate-400/50 dark:border-slate-800/50 shadow-sm hover:-translate-y-1 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
                     <CardHeader className="pb-3">
                       <div className="flex justify-between items-start mb-2">
@@ -337,7 +337,10 @@ export default function TopicsPage() {
                                 variant="ghost" 
                                 size="icon"
                                 className="h-8 w-8 hover:bg-rose-50 dark:hover:bg-rose-900/30 hover:text-rose-600 dark:hover:text-rose-400"
-                                onClick={() => handleEdit(topic)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleEdit(topic);
+                                }}
                               >
                                 <Edit className="h-4 w-4" />
                               </Button>
@@ -390,12 +393,15 @@ export default function TopicsPage() {
                         </div>
                       </div>
                       <CardTitle className="text-lg leading-tight">
+                         <Link href={`/notion?topicid=${topic.id}`} className="block">
+
                         <Button 
                           variant="link" 
                           className="p-0 text-left font-semibold text-lg h-auto text-slate-900 dark:text-white hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                         >
                           {topic.name || 'N/A'}
                         </Button>
+                        </Link>
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4 text-sm">
@@ -420,7 +426,7 @@ export default function TopicsPage() {
                           <span className="text-slate-600 dark:text-slate-400">{createdDate}</span>
                         </div>
                         
-                        {/* <Link href={`/progress?topicid=${topic.id}`} className="block"> */}
+                        <Link href={`/progress?topicid=${topic.id}`} className="block">
                           <div className=" dark:bg-slate-800/50 rounded-lg p-3  transition-colors">
                             <div className="flex items-center justify-between mb-2">
                               <span className="font-medium text-slate-700 dark:text-slate-300">进度</span>
@@ -442,11 +448,11 @@ export default function TopicsPage() {
                               {copyProgress.toFixed(0)}% 完成
                             </div>
                           </div>
-                        {/* </Link> */}
+                        </Link>
                       </div>
                     </CardContent>
                   </Card>
-                  </Link>
+                  
                 )
               })}
             </div>
