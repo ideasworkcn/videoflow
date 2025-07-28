@@ -30,7 +30,7 @@ const navigation = [
 export default function Header() {
   const pathname = usePathname()
   const router = useRouter()
-  const [user, setUser] = useState<{ email?: string } | null>(null)
+  const [user, setUser] = useState<any>(null)
   const [isScrolled, setIsScrolled] = useState(false)
 
   const handleLogout = () => {
@@ -186,7 +186,7 @@ export default function Header() {
                     <User className="w-4 h-4 mr-2" />
                     个人中心
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push('/courses')} className="cursor-pointer">
+                  <DropdownMenuItem onClick={() => router.push(`/user/${user.id}/courses`)} className="cursor-pointer">
                     <BookOpen className="w-4 h-4 mr-2" />
                     我的课程
                   </DropdownMenuItem>
