@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Clapperboard, Menu, User, LogOut } from 'lucide-react'
+import { Clapperboard, Menu, User, LogOut, BookOpen } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import {
   DropdownMenu,
@@ -185,6 +185,10 @@ export default function Header() {
                   <DropdownMenuItem onClick={() => router.push('/user')} className="cursor-pointer">
                     <User className="w-4 h-4 mr-2" />
                     个人中心
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => router.push('/courses')} className="cursor-pointer">
+                    <BookOpen className="w-4 h-4 mr-2" />
+                    我的课程
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout} className="text-rose-600 focus:text-rose-600">
