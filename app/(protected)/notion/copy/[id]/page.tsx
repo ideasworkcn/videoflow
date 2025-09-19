@@ -190,7 +190,7 @@ export default function CopyEditPage() {
         description: error instanceof Error ? error.message : '未知错误',
         variant: 'destructive'
       })
-      router.push('/copy')
+      router.back()
     } finally {
       setLoading(false)
     }
@@ -277,11 +277,11 @@ export default function CopyEditPage() {
             <div className="font-medium text-gray-900 dark:text-gray-100 mb-2">未找到相关内容</div>
             <Button 
               variant="outline" 
-              onClick={() => router.push('/copy')}
+              onClick={() => router.back()}
               className="mt-4"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              返回列表
+              返回
             </Button>
           </Card>
         </div>
@@ -301,7 +301,7 @@ export default function CopyEditPage() {
           <div className="flex items-center gap-4">
             <Button 
               variant="outline" 
-              onClick={() => router.push('/copy')}
+              onClick={() => router.back()}
               className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-gray-200/50 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
