@@ -417,9 +417,13 @@ useEffect(() => {
         
         setTopics(updatedTopics);
         
+        // 无论是否有topicIdFromUrl，都同步更新filteredTopics
         if (topicIdFromUrl) {
           const updatedFilteredTopics = updatedTopics.filter(topic => topic.id === topicIdFromUrl);
           setFilteredTopics(updatedFilteredTopics);
+        } else {
+          // 如果没有过滤条件，filteredTopics应该与topics保持一致
+          setFilteredTopics(updatedTopics);
         }
         
         // 自动选择新创建的文案
