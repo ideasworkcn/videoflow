@@ -181,11 +181,11 @@ export default function CoursesPage() {
     setShowForm(true)
   }
 
-  const handleSubmit = async (course: Partial<VmsCourse>) => {
+  const handleSubmit = async (courseData: Partial<VmsCourse>) => {
     try {
       const token = localStorage.getItem('token')
-      const method = course.id ? 'PUT' : 'POST'
-      const url = course.id ? `/api/course/${course.id}` : '/api/course'
+      const method = courseData.id ? 'PUT' : 'POST'
+      const url = courseData.id ? `/api/course/${courseData.id}` : '/api/course'
       
       const response = await fetch(url, {
         method,
@@ -193,25 +193,28 @@ export default function CoursesPage() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(course)
+        body: JSON.stringify(courseData)
       })
       
       if (!response.ok) {
-        throw new Error(`Failed to ${course.id ? 'update' : 'create'} course`)
+        throw new Error(`Failed to ${courseData.id ? 'update' : 'create'} course`)
       }
       
       const updatedCourse = await response.json()
       
-      if (course.id) {
+      // 合并原始发送数据与后端返回数据，以确保所有字段都存在（特别是富文本内容）
+      const finalCourse = { ...courseData, ...updatedCourse }
+
+      if (courseData.id) {
         setCourses(prev => 
-          prev.map(c => c.id === course.id ? updatedCourse : c)
+          prev.map(c => c.id === courseData.id ? finalCourse : c)
         )
         toast({
           title: '更新成功',
           description: '课程已更新',
         })
       } else {
-        setCourses(prev => [updatedCourse, ...prev])
+        setCourses(prev => [finalCourse, ...prev])
         toast({
           title: '创建成功',
           description: '新课程已创建',
@@ -519,13 +522,35 @@ const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
     description: '',
     content_description: '',
     cover_image: '',
-    is_free: true,                          // 修改：从 is_public 改为 is_free
-    max_participants: undefined,            // 修改：从 '' 改为 undefined
+    is_free: true,
+    max_participants: undefined,
     start_time: undefined,
     end_time: undefined,
     access_password: '',
     status: 'draft'
   })
+
+  useEffect(() => {
+    if (course) {
+      setFormData({
+        ...course,
+        content_description: course.content_description || ''
+      })
+    } else {
+      setFormData({
+        title: '',
+        description: '',
+        content_description: '',
+        cover_image: '',
+        is_free: true,
+        max_participants: undefined,
+        start_time: undefined,
+        end_time: undefined,
+        access_password: '',
+        status: 'draft'
+      })
+    }
+  }, [course])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target
@@ -552,6 +577,7 @@ const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    console.log('CourseForm submitting with formData:', formData)
     onSubmit(formData)
   }
 
@@ -603,6 +629,7 @@ const CourseForm = ({ course, onCancel, onSubmit }: CourseFormProps) => {
           </label>
           <div className="border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden h-[250px]">
             <ReactQuill
+              key={course?.id || 'new-course'} // 添加 key prop 以强制在 course 改变时重新渲染
               value={formData.content_description}
               onChange={handleContentDescriptionChange}
               placeholder="输入详细的课程营销内容，支持富文本格式"

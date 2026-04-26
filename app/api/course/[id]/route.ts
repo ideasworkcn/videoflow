@@ -61,6 +61,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     const {
       title,
       description,
+      content_description,
       cover_image,
       is_free,              // 修改：从 is_public 改为 is_free
       max_participants,
@@ -71,6 +72,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     }: {
       title?: string;
       description?: string;
+      content_description?: string;
       cover_image?: string;
       is_free?: boolean;    // 修改：从 is_public 改为 is_free
       max_participants?: number;
@@ -90,6 +92,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     if (end_time !== undefined) updateData.end_time = new Date(end_time);
     if (access_password !== undefined) updateData.access_password = access_password;
     if (status !== undefined) updateData.status = status;
+    if (content_description !== undefined) updateData.content_description = content_description;
 
     const course = await prisma.vms_course.update({
       where: { id: params.id },

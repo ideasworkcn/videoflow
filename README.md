@@ -108,5 +108,5 @@ VideoFlow 是一款专注于提升企业视频制作效率的全流程管理平�
 ## 演示视频
 视频内容更新中，第一版视频查看如下：
 
-[![VideoFlow 演示](https://player.bilibili.com/player.html?bvid=BV1TNwYeiEbr&high_quality=1&danmaku=0&muted=1)](https://www.bilibili.com/video/BV1TNwYeiEbr/?vd_source=66d115bc9caa62097a813d70e9505111)
+【自媒体生产者的福利来了！我使用的视频制作管理软件【VideoFlow】】 https://www.bilibili.com/video/BV1qwWgzNExv/?share_source=copy_web&vd_source=8961ea0e860fa420d3a5ba7a620019cb
 
